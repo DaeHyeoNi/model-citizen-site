@@ -24,8 +24,7 @@ interface Props {
   available: Lang[];
 }
 const { lang, category, available } = Astro.props;
-const all = await articles(lang);
-const items = all.filter((article) => article.data.category === category);
+const items = (await articles(lang)).filter((article) => article.data.category === category);
 const title = t(lang, `category.${category}`);
 const description = {
   ko: `모범시민의 ${title} 모음. ${items.slice(0, 3).map((item) => item.data.title).join(' · ')}`,
@@ -34,5 +33,5 @@ const description = {
 ---
 
 <Base lang={lang} path={`/news/category/${category}/`} title={title} description={description} available={available} tone="paint">
-  <NewsList lang={lang} title={title} items={items} categories={categoriesOf(all)} current={category} />
+  <NewsList lang={lang} title={title} items={items} />
 </Base>

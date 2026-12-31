@@ -1,6 +1,6 @@
 ---
-import { href, t, type Lang } from '../lib/i18n';
-import type { Article, Category } from '../lib/content';
+import type { Article } from '../lib/content';
+import type { Lang } from '../lib/i18n';
 import NewsRow from './NewsRow.astro';
 
 interface Props {
@@ -8,31 +8,11 @@ interface Props {
   title: string;
   /** 보여 줄 글 */
   items: Article[];
-  /** 글이 있는 분류 */
-  categories: Category[];
-  current?: Category;
 }
-const { lang, title, items, categories, current } = Astro.props;
+const { lang, title, items } = Astro.props;
 ---
 
-<header class="wrap">
-  <h1 class="road">{title}</h1>
-  <nav aria-label={t(lang, 'newsFilter')}>
-    <ul>
-      <li><a href={href(lang, '/news/')} aria-current={current ? undefined : 'page'}>{t(lang, 'allNews')}</a></li>
-      {
-        categories.map((category) => (
-          <li>
-            <a href={href(lang, `/news/category/${category}/`)} aria-current={category === current ? 'page' : undefined}>
-              {t(lang, `category.${category}`)}
-            </a>
-          </li>
-        ))
-      }
-      <li class="rss"><a href={href(lang, '/rss.xml')}>{t(lang, 'rss')}</a></li>
-    </ul>
-  </nav>
-</header>
+<h1 class="visually-hidden">{title}</h1>
 {items.slice(0, 1).map((article) => <NewsRow article={article} lang={lang} lead />)}
 {
   items.length > 1 && (
@@ -43,45 +23,6 @@ const { lang, title, items, categories, current } = Astro.props;
 }
 
 <style>
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 clamp(1.5rem, 3.5vw, 4rem);
-    min-height: 4.5rem;
-  }
-  h1 {
-    padding-top: 0.2em;
-    font-size: 2.6rem;
-    line-height: 1.24;
-  }
-  nav {
-    flex: 1;
-  }
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.75rem;
-  }
-  li a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  li a:is(:hover, [aria-current]) {
-    text-decoration: underline;
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.4em;
-  }
-  li a[aria-current] {
-    text-decoration-color: var(--brake);
-    text-decoration-thickness: 4px;
-  }
-  .rss {
-    margin-left: auto;
-  }
   .list {
     display: grid;
     gap: clamp(2.5rem, 4.5vw, 5rem) clamp(1rem, 2vw, 2.5rem);
@@ -97,17 +38,6 @@ const { lang, title, items, categories, current } = Astro.props;
     }
     .list > :global(:last-child:nth-child(odd) picture) {
       aspect-ratio: 32 / 11;
-    }
-  }
-  @media (max-width: 40rem) {
-    header {
-      padding-block: 0.75rem;
-    }
-    nav {
-      flex-basis: 100%;
-    }
-    .rss {
-      margin-left: 0;
     }
   }
 </style>

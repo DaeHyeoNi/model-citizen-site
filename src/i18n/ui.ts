@@ -43,10 +43,7 @@ export const ui = {
   'category.update': { ko: '업데이트', en: 'Update' },
   'category.patch': { ko: '패치 노트', en: 'Patch Notes' },
   'category.event': { ko: '이벤트', en: 'Event' },
-  allNews: { ko: '전체', en: 'All' },
-  newsFilter: { ko: '분류', en: 'Filter by category' },
   backToNews: { ko: '소식 전체', en: 'All news' },
-  rss: { ko: 'RSS', en: 'Follow by RSS' },
   updated: { ko: '수정', en: 'Updated' },
 
   compareBefore: { ko: '이전', en: 'Before' },
