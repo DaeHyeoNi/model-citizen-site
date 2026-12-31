@@ -1,0 +1,24 @@
+---
+title: How cars get through an intersection
+description: Keeping junctions clear, and freeing cars that were all waiting for each other.
+category: devlog
+number: 3
+published: 2026-12-31
+cover: red-light
+---
+
+The roads in Model Citizen carry cars, taxis and buses. An intersection can jam even when everyone obeys the lights. If a car goes in on green with traffic stopped ahead, it ends up stuck in the middle, and the cross traffic can't move when the lights change.
+
+Cars now wait at the stop line on green if there's no room on the far side. On the stretches we tested, no cars were left stuck for long.
+
+<Compare before="crossing-before" after="crossing-day" caption="Ori Station intersection" />
+
+At small intersections, cars also got stuck waiting for each other. Now the first car to arrive goes first.
+
+<Diagram name="deadlock" caption="Each arrow points to the car being waited for." />
+
+In early builds, a car would stop for a person, the person would stop for the car, and neither could move. People now watch how a car is moving and step aside early.
+
+<Shot id="walk-migeum-day" />
+
+Narrow residential streets still jam at times. If you leave a car in the road, drivers behind it honk, then go around.
