@@ -3,16 +3,19 @@ import NewsList from '../../../components/NewsList.astro';
 import Base from '../../../layouts/Base.astro';
 import { articles } from '../../../lib/content';
 import { langPaths, t, type Lang } from '../../../lib/i18n';
+import { isReleased } from '../../../lib/phase';
+import { site } from '../../../lib/site';
 
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 const items = await articles(lang);
+const title = t(lang, isReleased(site.phase) ? 'menu.news' : 'menu.devlog');
 const description = {
-  ko: '모범시민의 개발일지와 공지, 기능 소개.',
-  en: 'Dev diaries, announcements and feature stories from the making of Model Citizen.',
+  ko: '모범시민의 개발일지와 기능 소개.',
+  en: 'Dev diaries and feature stories from the making of Model Citizen.',
 }[lang];
 ---
 
-<Base lang={lang} path="/news/" title={t(lang, 'menu.news')} description={description} tone="paint">
-  <NewsList lang={lang} title={t(lang, 'menu.news')} items={items} />
+<Base lang={lang} path="/news/" title={title} description={description} tone="paint">
+  <NewsList lang={lang} title={title} items={items} />
 </Base>

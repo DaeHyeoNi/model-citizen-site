@@ -1,6 +1,7 @@
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
+import { isReleased } from './src/lib/phase';
 import { site } from './src/lib/site';
 
 export default defineConfig({
@@ -12,7 +13,7 @@ export default defineConfig({
     mdx(),
     sitemap({
       i18n: { defaultLocale: 'ko', locales: { ko: 'ko', en: 'en' } },
-      filter: (page) => !page.includes('/404'),
+      filter: (page) => !page.includes('/404') && (isReleased(site.phase) || !page.includes('/news/category/')),
     }),
   ],
   build: { format: 'directory', inlineStylesheets: 'auto' },

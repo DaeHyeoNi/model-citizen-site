@@ -3,7 +3,9 @@ import type { GetStaticPaths } from 'astro';
 import NewsList from '../../../../components/NewsList.astro';
 import Base from '../../../../layouts/Base.astro';
 import { articles, categoriesOf, type Category } from '../../../../lib/content';
-import { defaultLang, langs, t, type Lang } from '../../../../lib/i18n';
+import { defaultLang, href, langs, t, type Lang } from '../../../../lib/i18n';
+import { isReleased } from '../../../../lib/phase';
+import { site } from '../../../../lib/site';
 
 export const getStaticPaths = (async () => {
   const perLang = await Promise.all(langs.map(async (lang) => ({ lang, categories: categoriesOf(await articles(lang)) })));
@@ -24,6 +26,7 @@ interface Props {
   available: Lang[];
 }
 const { lang, category, available } = Astro.props;
+if (!isReleased(site.phase)) return Astro.redirect(href(lang, '/news/'), 301);
 const items = (await articles(lang)).filter((article) => article.data.category === category);
 const title = t(lang, `category.${category}`);
 const description = {

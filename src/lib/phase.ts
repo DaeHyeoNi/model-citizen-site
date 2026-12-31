@@ -2,6 +2,8 @@ import type { Lang } from './i18n';
 
 export const phases = ['development', 'prelaunch', 'launched', 'live'] as const;
 export type Phase = (typeof phases)[number];
+/** 출시 전에는 모든 글을 개발일지 한 곳에 모으고, 출시 뒤에 소식과 분류별 목록으로 나눈다. */
+export const isReleased = (phase: Phase): boolean => phase === 'launched' || phase === 'live';
 
 export const storeNames = { steam: 'Steam', epic: 'Epic Games Store', stove: 'STOVE' } as const;
 export const channelNames = {
@@ -64,7 +66,7 @@ export interface PhaseView {
 /** 출시 단계와 실제로 있는 자료만으로 메뉴, CTA, 노출 영역을 정한다. */
 export function resolvePhase(config: SiteConfig, available: Available): PhaseView {
   const { phase, stores, release, support } = config;
-  const released = phase === 'launched' || phase === 'live';
+  const released = isReleased(phase);
   const open = phase === 'development' ? [] : Object.entries(stores);
   const shops = open.map(([id, href]): Cta => ({
     id: released ? 'buy' : 'wishlist',
@@ -80,7 +82,7 @@ export function resolvePhase(config: SiteConfig, available: Available): PhaseVie
   ];
   const menu: MenuId[] = released
     ? ['about', 'world', 'media', 'news', 'devlog', 'press']
-    : ['devlog', 'about', 'world', 'media', 'news', 'press'];
+    : ['devlog', 'about', 'world', 'media', 'press'];
   if (released && support.url) menu.push('support');
   return {
     menu,

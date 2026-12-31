@@ -9,7 +9,7 @@ interface Props {
 const { lang } = Astro.props;
 const { cta } = await phaseView(lang);
 const paths: Partial<Record<CtaId, string>> = {
-  devlog: '/news/category/devlog/',
+  devlog: '/news/',
   media: '/media/',
   trailer: '/media/#trailer',
   patch: '/news/category/patch/',

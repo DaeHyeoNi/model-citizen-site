@@ -113,7 +113,7 @@
 
 ## 출시 단계
 
-`site.config.ts`의 `phase`가 메뉴와 첫 화면의 단추를 정한다. `development`, `prelaunch`, `launched`, `live` 순이다. 스토어와 채널은 주소를 적은 것만 나온다. 다른 단계는 `SITE_PHASE=launched npm run build`로 미리 본다.
+`site.config.ts`의 `phase`가 메뉴와 첫 화면의 단추를 정한다. `development`, `prelaunch`, `launched`, `live` 순이다. 스토어와 채널은 주소를 적은 것만 나온다. 출시 전에는 모든 글이 개발일지 메뉴 하나에 모이고, 출시 뒤에는 소식과 분류별 목록으로 나뉜다. 다른 단계는 `SITE_PHASE=launched npm run build`로 미리 본다.
 
 ## 개발과 배포
 

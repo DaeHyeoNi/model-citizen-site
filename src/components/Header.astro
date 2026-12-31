@@ -2,7 +2,7 @@
 import { href, t, type Lang } from '../lib/i18n';
 import { phaseView } from '../lib/content';
 import { site } from '../lib/site';
-import type { MenuId } from '../lib/phase';
+import { isReleased, type MenuId } from '../lib/phase';
 import Wordmark from './Wordmark.astro';
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
 const { lang, path, other, otherHref } = Astro.props;
 const { menu } = await phaseView(lang);
 const paths: Record<MenuId, string> = {
-  devlog: '/news/category/devlog/',
+  devlog: isReleased(site.phase) ? '/news/category/devlog/' : '/news/',
   about: '/about/',
   world: '/world/',
   media: '/media/',

@@ -10,6 +10,8 @@ import Shot from '../../../components/Shot.astro';
 import Base from '../../../layouts/Base.astro';
 import { articles, media, slugOf, type Article } from '../../../lib/content';
 import { absolute, defaultLang, formatDate, href, langs, t, type Lang } from '../../../lib/i18n';
+import { isReleased } from '../../../lib/phase';
+import { site } from '../../../lib/site';
 
 export const getStaticPaths = (async () => {
   const perLang = await Promise.all(langs.map(async (lang) => ({ lang, items: await articles(lang) })));
@@ -39,6 +41,7 @@ const more = all
   .filter((other) => other.id !== article.id)
   .sort((a, b) => Number(b.data.category === category) - Number(a.data.category === category))
   .slice(0, 2);
+const label = `${t(lang, `category.${category}`)}${number ? ` ${number}` : ''}`;
 const date = published.toISOString().slice(0, 10);
 const schema = {
   '@type': category === 'devlog' ? 'BlogPosting' : 'NewsArticle',
@@ -68,7 +71,7 @@ const schema = {
       <Photo media={photo} lang={lang} sizes="100vw" eager />
       <div>
         <p>
-          <a href={href(lang, `/news/category/${category}/`)}>{t(lang, `category.${category}`)}{number && ` ${number}`}</a>
+          {isReleased(site.phase) ? <a href={href(lang, `/news/category/${category}/`)}>{label}</a> : <b>{label}</b>}
           <time datetime={date}>{formatDate(published, lang)}</time>
           {updated && <span>{t(lang, 'updated')} {formatDate(updated, lang)}</span>}
         </p>
@@ -117,7 +120,7 @@ const schema = {
     flex-wrap: wrap;
     gap: 0 1.5rem;
   }
-  header a {
+  header :is(a, b) {
     font-weight: 600;
     text-underline-offset: 0.3em;
     text-decoration-thickness: 2px;

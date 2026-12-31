@@ -23,6 +23,7 @@ test('개발 초기에는 개발일지와 화면만 권한다', () => {
   const view = resolvePhase(config(), none);
   assert.deepEqual(view.cta.map(({ id }) => id), ['devlog', 'media']);
   assert.equal(view.menu[0], 'devlog');
+  assert.equal(view.menu.includes('news'), false);
   assert.equal(view.workInProgress, true);
 });
 
@@ -34,6 +35,11 @@ test('스토어 주소가 있어도 출시 준비 전에는 위시리스트를 �
 test('주소가 없으면 단계와 상관없이 구매 단추가 없다', () => {
   assert.deepEqual(ids({ phase: 'launched' }), ['media']);
   assert.deepEqual(ids({ phase: 'launched', stores: { steam } }), ['buy', 'media']);
+});
+
+test('소식 메뉴는 출시 뒤에 개발일지와 나뉜다', () => {
+  const { menu } = resolvePhase(config({ phase: 'launched' }), none);
+  assert.equal(menu.includes('news') && menu.includes('devlog'), true);
 });
 
 test('출시 뒤에는 패치 노트가 있을 때만 앞세운다', () => {
