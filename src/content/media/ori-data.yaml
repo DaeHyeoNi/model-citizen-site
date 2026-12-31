@@ -1,0 +1,9 @@
+image: ../../assets/media/ori-data.jpg
+kind: concept
+reviewed: true
+alt:
+  ko: "위에서 비스듬히 본 오리역 교차로의 지도 데이터. 어두운 바탕에 도로는 흰 선, 자전거길은 붉은 선, 건물은 회색 윤곽, 지하철 출구는 노란 점으로 그려져 있다."
+  en: "Map data for the Ori Station intersection, seen from above at an angle. On a dark background, roads are white lines, the bike path is a red line, buildings are gray outlines and subway exits are yellow dots."
+caption:
+  ko: "오리역 교차로, 지도 데이터"
+  en: "The Ori Station intersection, map data."
