@@ -50,6 +50,8 @@ const [first, second] = await Promise.all([load(before), load(after)]);
     overflow: hidden;
     background: var(--asphalt-deep);
     touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
     cursor: ew-resize;
   }
   .compare :global(img) {
@@ -119,13 +121,16 @@ const [first, second] = await Promise.all([load(before), load(after)]);
   class CompareSlider extends HTMLElement {
     connectedCallback() {
       const input = this.querySelector('input')!;
-      const move = () => this.style.setProperty('--at', `${input.value}%`);
-      input.addEventListener('input', move);
+      const move = (at: number) => this.style.setProperty('--at', `${at}%`);
+      input.addEventListener('input', () => move(input.valueAsNumber));
+      // 그림은 기본으로 파일처럼 끌려 나간다. 그러면 브라우저가 슬라이더를 끄는 동작을 취소한다.
+      this.addEventListener('dragstart', (event) => event.preventDefault());
       // 손가락이나 마우스를 댄 자리로 바로 옮긴다. 기본 슬라이더는 손잡이를 잡아야만 움직이는 기기가 있다.
       const follow = (event: PointerEvent) => {
         const box = this.getBoundingClientRect();
-        input.value = String(Math.round(((event.clientX - box.left) / box.width) * 100));
-        move();
+        const at = Math.min(100, Math.max(0, ((event.clientX - box.left) / box.width) * 100));
+        input.value = String(Math.round(at));
+        move(at);
       };
       // 손가락으로 페이지를 내리는 중에는 움직이지 않는다. 옆으로 밀거나 제자리에서 뗐을 때만 옮긴다.
       let start: PointerEvent | null = null;
