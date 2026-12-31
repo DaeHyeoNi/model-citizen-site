@@ -3,20 +3,26 @@ import type { Lang } from '../lib/i18n';
 import Deadlock from './diagrams/Deadlock.astro';
 import LastSeen from './diagrams/LastSeen.astro';
 import Stairs from './diagrams/Stairs.astro';
+import Terrain from './diagrams/Terrain.astro';
 
-const drawings = { deadlock: Deadlock, 'last-seen': LastSeen, stairs: Stairs };
+/** 양 끝까지 펼치는 그림 */
+const drawings = { 'last-seen': LastSeen, stairs: Stairs, terrain: Terrain };
+/** 글 폭에 맞추는 그림. 정사각형에 가까워 양 끝까지 펼치면 화면보다 커진다. */
+const steps = { 'deadlock-wait': 'wait', 'deadlock-order': 'order', 'deadlock-back': 'back' } as const;
 
 interface Props {
-  name: keyof typeof drawings;
+  name: keyof typeof drawings | keyof typeof steps;
   caption: string;
 }
 const { name, caption } = Astro.props;
-const Drawing = drawings[name];
-if (!Drawing) throw new Error(`없는 그림입니다: ${name}`);
+const lang = Astro.currentLocale as Lang;
+const step = steps[name as keyof typeof steps];
+const Drawing = drawings[name as keyof typeof drawings];
+if (!step && !Drawing) throw new Error(`없는 그림입니다: ${name}`);
 ---
 
-<figure class="diagram">
-  <div class="board"><Drawing lang={Astro.currentLocale as Lang} /></div>
+<figure class={step ? 'diagram narrow' : 'diagram'}>
+  <div class="board">{step ? <Deadlock lang={lang} step={step} /> : <Drawing lang={lang} />}</div>
   <figcaption>{caption}</figcaption>
 </figure>
 
@@ -25,5 +31,13 @@ if (!Drawing) throw new Error(`없는 그림입니다: ${name}`);
     background: var(--asphalt);
     color: var(--paint);
     overflow: hidden;
+  }
+  @media (min-width: 44rem) {
+    .diagram.narrow {
+      grid-column: 2;
+    }
+    .diagram.narrow figcaption {
+      padding-inline: 0;
+    }
   }
 </style>

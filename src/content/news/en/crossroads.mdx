@@ -16,15 +16,29 @@ Traffic can jam even when everyone obeys the lights. When everyone is waiting fo
 
 At signals, the trouble came from cars that went in on green with traffic stopped ahead. They ended up in the middle, and the cross traffic couldn't move when the lights changed. If queues like that stretch across several intersections, they can end up blocking one another.
 
-So before a car crosses the stop line, the game checks for a car's length of free space on the far side. If there is none, the car waits at the line, even on green. The check repeats several times a second. The car goes once space opens up, or waits for the next green if the light has changed by then. A car already over the line skips the check and clears the intersection.
+So before a car crosses the stop line, the game checks for a car's length of free space on the far side. If there is none, the car waits at the line, even on green.
 
-At a small junction on Bulgoknam-ro with no signals, three cars locked together. The first was waiting for the second, the second for the third, and the third for the first. Right of way there was decided by comparing two cars at a time. Every pair can have a clear answer and three cars can still form a loop.
+<Shot id="queue-at-line" caption="Yatap-ro and Seongnam-daero, by day" />
 
-Cars approaching that junction now get a place in one order of arrival, with a fixed rule for ties. A car whose path crosses that of someone ahead of it in the order stays out and waits. There are exceptions. A car that is already in, or can't stop in time, goes first whatever its place. A car stuck behind another one is passed over. Once a car's turn comes, it goes as long as its whole path through the junction is clear, even if another car is standing nearby. Giving way again at that point would stop everyone once more. When we ran the same test again, the cars that had been stuck got through. Similar small junctions use the same rule.
+This check repeats several times a second. The car goes once space opens up, or waits for the next green if the light has changed by then. A car already over the line skips the check and clears the intersection.
 
-If cars still lock together, the game looks for the loop and tries to break it. It takes a car that another car has held up for a few seconds, finds the car it is waiting for, then the car that one is waiting for, and so on. If the trail leads back to the first car, that is a deadlock. The first car then lets the one waiting for it go ahead. It stays put if there is already room to pass. If there isn't, it checks that the road behind is clear and backs up a little. If something is behind it, the game tries the same with another car in the loop. If time runs out before the loop clears, the search starts over.
+At a small junction on Bulgongnam-ro with no signals, three cars locked together. The first was waiting for the second, the second for the third, and the third for the first. Right of way there was decided by comparing two cars at a time. Every pair can have a clear answer and three cars can still form a loop.
 
-<Diagram name="deadlock" caption="Preventing a loop at a small junction, and breaking one" />
+<Diagram name="deadlock-wait" caption="Three cars locked in a loop" />
+
+Cars approaching that junction now get a place in one order of arrival, with a fixed rule for ties. A car whose path crosses that of someone ahead of it in the order stays out and waits. There are exceptions. A car that is already in, or can't stop in time, goes first whatever its place. A car stuck behind another one is passed over.
+
+<Diagram name="deadlock-order" caption="Going in order of arrival" />
+
+Once a car's turn comes, it goes as long as its whole path through the junction is clear, even if another car is standing nearby. Giving way again at that point would stop everyone once more. When we ran the same test again, the cars that had been stuck got through. Similar small junctions use the same rule.
+
+<Shot id="small-junction" caption="Bulgongnam-ro 29beon-gil and 33beon-gil, by day" />
+
+If cars still lock together, the game looks for the loop and tries to break it. It takes a car that another car has held up for a few seconds, finds the car it is waiting for, then the car that one is waiting for, and so on. If the trail leads back to the first car, that is a deadlock. The first car then lets the one waiting for it go ahead. It stays put if there is already room to pass. If there isn't, it checks that the road behind is clear and backs up a little.
+
+<Diagram name="deadlock-back" caption="Breaking a loop" />
+
+If something is behind it, the game tries the same with another car in the loop. If time runs out before the loop clears, the search starts over.
 
 Cars and people used to get stuck together too. A car would brake automatically for a person, the person would stop for the car, and neither would go first. We took automatic braking off the car you drive. People now judge its speed and direction and step out of the way.
 

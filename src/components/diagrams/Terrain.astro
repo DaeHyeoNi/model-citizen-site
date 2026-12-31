@@ -1,0 +1,82 @@
+---
+import type { Lang } from '../../lib/i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const words = {
+  ko: {
+    label: '동네를 옆에서 자른 예시. 일정한 간격으로 점을 찍은 흰 선은 아파트 지붕과 나무를 따라 언덕처럼 솟고, 노란 선은 그 가운데 낮은 점을 따라 평평한 땅 위로 지나간다.',
+    data: '위성 자료의 높이',
+    land: '땅으로 삼은 높이',
+  },
+  en: {
+    label: 'An example neighborhood seen from the side. A white line with evenly spaced dots rises over apartment roofs and trees like a row of hills. A yellow line follows the lowest dots along the flat ground.',
+    data: 'Height in the satellite data',
+    land: 'Height used as the ground',
+  },
+}[lang];
+// 지붕과 나무의 높이를 칸마다 평균 낸 값
+const data = [
+  [-20, 307], [20, 286], [60, 299], [100, 152], [140, 282], [180, 277], [220, 126], [260, 126], [300, 296], [340, 296], [380, 274],
+  [420, 254], [460, 249], [500, 276], [540, 291], [580, 123], [620, 258], [660, 173], [700, 173], [740, 293], [780, 262], [820, 287],
+];
+const line = `M${data.map((point) => point.join(' ')).join('L')}`;
+// 둘레에서 가장 낮은 값을 골라 매끄럽게 이은 선
+const land = 'M-20 309 20 308 60 305 100 300 140 296 180 293 220 293 260 295 300 296 340 296 380 295 420 294 460 293 500 292 540 291 580 291 620 292 660 292 700 293 740 293 780 293 820 293';
+/** 왼쪽, 지붕, 너비. 아래쪽은 땅이 가린다. */
+const buildings = [[80, 152, 44], [204, 107, 72], [404, 249, 92], [560, 123, 48], [644, 159, 72]];
+/** 가운데, 바닥, 높이 */
+const trees = [[26, 306, 30], [180, 300, 34], [380, 296, 34], [772, 296, 36], [797, 295, 30]];
+---
+
+<svg viewBox="0 70 800 290" role="img" aria-label={words.label}>
+  <rect y="70" width="800" height="290" fill="#34383a"></rect>
+  <path d={`${line}V360H-20Z`} fill="#4c5154"></path>
+  {trees.map(([x, y, h]) => (
+    <g fill="#5d6467">
+      <rect x={x - 2.5} y={y - 12} width="5" height="16"></rect>
+      <path d={`M${x} ${y - h - 6}Q${x + 17} ${y - 14} ${x + 13} ${y - 8}H${x - 13}Q${x - 17} ${y - 14} ${x} ${y - h - 6}Z`}></path>
+    </g>
+  ))}
+  {buildings.map(([x, y, w]) => (
+    <g>
+      <rect x={x} y={y} width={w} height={310 - y} fill="#5d6467"></rect>
+      <path d={`M${x + w / 2} ${y + 10}V${y + 3 + 12 * Math.floor((280 - y) / 12)}`} stroke="#34383a" stroke-width={w - 16} stroke-dasharray="5 7"></path>
+    </g>
+  ))}
+  <path d={`${land}V360H-20Z`} fill="#1b1d1f"></path>
+  <path d={land} fill="none" stroke="#eba51b" stroke-width="8" stroke-linejoin="round"></path>
+  <path d={line} fill="none" stroke="#f0f1ec" stroke-width="4" stroke-linejoin="round"></path>
+  {data.map(([x, y]) => <circle cx={x} cy={y} r="6" fill="#f0f1ec"></circle>)}
+</svg>
+<ul>
+  <li><i></i>{words.data}</li>
+  <li><i class="land"></i>{words.land}</li>
+</ul>
+
+<style>
+  svg {
+    width: 100%;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    padding: 1rem 1.25rem;
+    font-size: 0.9375rem;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  i {
+    width: 2rem;
+    height: 0;
+    border-top: 3px solid var(--paint);
+  }
+  .land {
+    border-top: 5px solid var(--jacket);
+  }
+</style>

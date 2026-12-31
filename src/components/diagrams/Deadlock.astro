@@ -2,6 +2,8 @@
 import type { Lang } from '../../lib/i18n';
 interface Props {
   lang: Lang;
+  /** wait: 서로 기다림, order: 도착 순서, back: 물러나서 풀기 */
+  step: 'wait' | 'order' | 'back';
 }
 interface Car {
   x: number;
@@ -11,143 +13,124 @@ interface Car {
   stopped?: boolean;
   number?: number;
 }
-interface Panel {
-  name: string;
-  text: string;
-  label: string;
+interface Arrow {
+  d: string;
+  color: string;
+  /** 화살촉의 자리와 방향. 오른쪽이 0도 */
+  tip: string;
+  /** 차 위를 지나는 화살표에 두르는 어두운 테두리 */
+  edge?: boolean;
+}
+interface Drawing {
   cars: Car[];
   zone?: boolean;
   /** 물러나기 전에 서 있던 자리 */
   ghost?: boolean;
-  wait?: string[];
-  go?: string;
+  arrows: Arrow[];
   /** 기다리는 차가 가려는 길 */
-  later?: string[];
-  back?: string;
+  later?: Arrow[];
 }
-const { lang } = Astro.props;
+const { lang, step } = Astro.props;
 const words = {
   ko: {
-    wait: '서로 기다림',
-    waitText: '화살표는 그 차가 기다리는 상대를 가리킵니다. 세 화살표가 고리로 이어져 아무도 움직이지 못합니다.',
+    wait: '화살표는 그 차가 기다리는 상대를 가리킵니다. 세 화살표가 고리로 이어져 아무도 움직이지 못합니다.',
     waitLabel: '작은 삼거리를 위에서 본 그림. 차 세 대의 앞부분이 교차로 가운데에 들어온 채 멈춰 있고, 기다리는 상대를 가리키는 화살표가 고리를 이룬다.',
-    order: '도착 순서대로',
-    orderText: '좌회전하려는 2번과 3번은 1번이 지나갈 때까지 점선 밖에서 기다립니다.',
-    orderLabel: '같은 삼거리. 1번 차가 곧장 지나가고, 좌회전하려는 2번과 3번 차는 가운데 구역 밖에 멈춰 있다.',
-    back: '그래도 맞물리면',
-    backText: '한 대가 조금 물러나고, 그 차를 기다리던 차가 먼저 지나갑니다.',
-    backLabel: '같은 삼거리. 왼쪽 차가 뒤로 물러나 생긴 자리로 오른쪽 차가 좌회전해 빠져나간다.',
+    order: '좌회전하려는 2번과 3번은 1번이 지나갈 때까지 점선 밖에서 기다립니다.',
+    orderLabel: '작은 삼거리를 위에서 본 그림. 1번 차가 곧장 지나가고, 좌회전하려는 2번과 3번 차는 가운데 구역 밖에 멈춰 있다.',
+    back: '한 대가 조금 물러나고, 그 차를 기다리던 차가 먼저 지나갑니다.',
+    backLabel: '작은 삼거리를 위에서 본 그림. 왼쪽 차가 뒤로 물러나 생긴 자리로 오른쪽 차가 좌회전해 빠져나간다.',
   },
   en: {
-    wait: 'The loop',
-    waitText: 'Each arrow points to the car being waited for. The three arrows form a loop, so nobody can move.',
+    wait: 'Each arrow points to the car being waited for. The three arrows form a loop, so nobody can move.',
     waitLabel: 'A small T-junction from above. Three cars have stopped with their noses in the middle, and arrows showing who waits for whom form a loop.',
-    order: 'Order of arrival',
-    orderText: 'Cars 2 and 3 want to turn left, so they wait outside the dashed circle until car 1 is through.',
-    orderLabel: 'The same junction. Car 1 drives straight through while cars 2 and 3, both turning left, wait outside the middle.',
-    back: 'If a loop still forms',
-    backText: 'One car backs up a little, and the car that was waiting for it goes first.',
-    backLabel: 'The same junction. The car on the left has backed up, and the car on the right turns left through the space.',
+    order: 'Cars 2 and 3 want to turn left, so they wait outside the dashed circle until car 1 is through.',
+    orderLabel: 'A small T-junction from above. Car 1 drives straight through while cars 2 and 3, both turning left, wait outside the middle.',
+    back: 'One car backs up a little, and the car that was waiting for it goes first.',
+    backLabel: 'A small T-junction from above. The car on the left has backed up, and the car on the right turns left through the space.',
   },
 }[lang];
+const jacket = '#eba51b';
+const paint = '#f0f1ec';
+const brake = '#e8321f';
 // 차는 왼쪽, 오른쪽, 아래에서 들어온다.
-const panels: Panel[] = [
-  {
-    name: words.wait,
-    text: words.waitText,
-    label: words.waitLabel,
+const drawings: Record<Props['step'], Drawing> = {
+  wait: {
     cars: [
       { x: 130, y: 175, turn: 90, stopped: true },
       { x: 257, y: 113, turn: -90, stopped: true },
       { x: 231, y: 219, turn: 0, stopped: true },
     ],
-    wait: ['M130 175Q166 222 206 217', 'M231 219Q268 188 262 141', 'M257 113Q190 88 146 149'],
+    arrows: [
+      { d: 'M130 175Q166 222 206 217', color: jacket, tip: 'translate(206 217) rotate(-7)', edge: true },
+      { d: 'M231 219Q268 188 262 141', color: jacket, tip: 'translate(262 141) rotate(-97)', edge: true },
+      { d: 'M257 113Q190 88 146 149', color: jacket, tip: 'translate(146 149) rotate(126)', edge: true },
+    ],
   },
-  {
-    name: words.order,
-    text: words.orderText,
-    label: words.orderLabel,
+  order: {
     zone: true,
     cars: [
       { x: 70, y: 175, turn: 90, number: 1 },
       { x: 330, y: 113, turn: -90, stopped: true, number: 2 },
       { x: 231, y: 268, turn: 0, stopped: true, number: 3 },
     ],
-    go: 'M120 175H366',
-    later: ['M282 113H232Q169 113 169 176V292', 'M231 220V166Q231 113 178 113H40'],
+    arrows: [{ d: 'M120 175H366', color: paint, tip: 'translate(366 175)' }],
+    later: [
+      { d: 'M282 113H232Q169 113 169 176V292', color: paint, tip: 'translate(169 292) rotate(90)' },
+      { d: 'M231 220V166Q231 113 178 113H40', color: paint, tip: 'translate(40 113) rotate(180)' },
+    ],
   },
-  {
-    name: words.back,
-    text: words.backText,
-    label: words.backLabel,
+  back: {
     ghost: true,
     cars: [
       { x: 90, y: 175, turn: 90 },
       { x: 257, y: 113, turn: -90 },
       { x: 231, y: 219, turn: 0, stopped: true },
     ],
-    go: 'M209 113Q169 113 169 156V306',
-    back: 'M112 175H24',
+    arrows: [
+      { d: 'M209 113Q169 113 169 156V306', color: paint, tip: 'translate(169 306) rotate(90)' },
+      { d: 'M112 175H24', color: brake, tip: 'translate(24 175) rotate(180)', edge: true },
+    ],
   },
-];
+};
+const { cars, zone, ghost, arrows, later = [] } = drawings[step];
 ---
 
-<ol>
-  {
-    panels.map((panel) => (
-      <li>
-        <svg viewBox="0 44 400 286" role="img" aria-label={panel.label}>
-          <rect width="400" height="330" fill="#4c5154" />
-          <path d="M0 82H400V206H276Q262 206 262 220V330H138V220Q138 206 124 206H0Z" fill="#26292b" />
-          <path d="M0 144H112M288 144H400M200 232V330" stroke="#eba51b" stroke-width="3" opacity=".55" />
-          {panel.zone && <circle cx="200" cy="144" r="76" fill="none" stroke="#eba51b" stroke-width="4" stroke-dasharray="10 9" />}
-          {panel.ghost && (
-            <rect x="88" y="155" width="84" height="40" rx="10" fill="none" stroke="#f0f1ec" stroke-width="3" stroke-dasharray="7 6" opacity=".55" />
-          )}
-          {panel.cars.map((car) => (
-            <g transform={`translate(${car.x} ${car.y}) rotate(${car.turn})`}>
-              <rect x="-20" y="-42" width="40" height="84" rx="10" fill="#f0f1ec" />
-              <path d="M-15 -19Q0 -26 15 -19L13 -6H-13ZM-13 22H13L15 32Q0 36 -15 32Z" fill="#26292b" />
-              {car.stopped && <path d="M-18 39h11M7 39h11" stroke="#e8321f" stroke-width="6" />}
-            </g>
-          ))}
-          {panel.cars.map((car) => car.number && (
-            <g transform={`translate(${car.x} ${car.y})`}>
-              <circle r="18" fill="#eba51b" />
-              <text y="9" text-anchor="middle">{car.number}</text>
-            </g>
-          ))}
-          {panel.later?.map((d) => (
-            <path d={d} fill="none" stroke="#f0f1ec" stroke-width="4" stroke-dasharray="3 6" opacity=".6" marker-end="url(#deadlock-go)" />
-          ))}
-          {[
-            ...(panel.wait ?? []).map((d) => ({ d, color: '#eba51b', head: 'wait' })),
-            ...(panel.go ? [{ d: panel.go, color: '#f0f1ec', head: 'go' }] : []),
-            ...(panel.back ? [{ d: panel.back, color: '#e8321f', head: 'back' }] : []),
-          ].map((arrow) => (
-            <g fill="none">
-              {arrow.head !== 'go' && <path d={arrow.d} stroke="#1b1d1f" stroke-width="13" stroke-linecap="round" />}
-              <path d={arrow.d} stroke={arrow.color} stroke-width="7" marker-end={`url(#deadlock-${arrow.head})`} />
-            </g>
-          ))}
-          <defs>
-            {Object.entries({ wait: '#eba51b', go: '#f0f1ec', back: '#e8321f' }).map(([name, color]) => (
-              <marker id={`deadlock-${name}`} viewBox="0 0 10 10" refX="4" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto">
-                <path d="M0 0 10 5 0 10Z" fill={color} />
-              </marker>
-            ))}
-          </defs>
-        </svg>
-        <p><b>{panel.name}</b>{panel.text}</p>
-      </li>
-    ))
-  }
-</ol>
+<svg viewBox="0 44 400 286" role="img" aria-label={words[`${step}Label` as const]}>
+  <rect width="400" height="330" fill="#4c5154"></rect>
+  <path d="M0 82H400V206H276Q262 206 262 220V330H138V220Q138 206 124 206H0Z" fill="#26292b"></path>
+  <path d="M0 144H112M288 144H400M200 232V330" stroke="#eba51b" stroke-width="3" opacity=".55"></path>
+  {zone && <circle cx="200" cy="144" r="76" fill="none" stroke="#eba51b" stroke-width="4" stroke-dasharray="10 9"></circle>}
+  {ghost && <rect x="88" y="155" width="84" height="40" rx="10" fill="none" stroke="#f0f1ec" stroke-width="3" stroke-dasharray="7 6" opacity=".55"></rect>}
+  {cars.map((car) => (
+    <g transform={`translate(${car.x} ${car.y}) rotate(${car.turn})`}>
+      <rect x="-20" y="-42" width="40" height="84" rx="10" fill="#f0f1ec"></rect>
+      <path d="M-15 -19Q0 -26 15 -19L13 -6H-13ZM-13 22H13L15 32Q0 36 -15 32Z" fill="#26292b"></path>
+      {car.stopped && <path d="M-18 39h11M7 39h11" stroke="#e8321f" stroke-width="6"></path>}
+    </g>
+  ))}
+  {cars.map((car) => car.number && (
+    <g transform={`translate(${car.x} ${car.y})`}>
+      <circle r="18" fill="#eba51b"></circle>
+      <text y="9" text-anchor="middle">{car.number}</text>
+    </g>
+  ))}
+  {later.map((arrow) => (
+    <g opacity=".6">
+      <path d={arrow.d} fill="none" stroke={arrow.color} stroke-width="4" stroke-dasharray="3 6"></path>
+      <path d="M-6 -7 9 0 -6 7Z" transform={arrow.tip} fill={arrow.color}></path>
+    </g>
+  ))}
+  {arrows.map((arrow) => (
+    <g>
+      {arrow.edge && <path d={arrow.d} fill="none" stroke="#1b1d1f" stroke-width="13" stroke-linecap="round"></path>}
+      <path d={arrow.d} fill="none" stroke={arrow.color} stroke-width="7"></path>
+      <path d="M-10 -12.6 15 0 -10 12.6Z" transform={arrow.tip} fill={arrow.color}></path>
+    </g>
+  ))}
+</svg>
+<p>{words[step]}</p>
 
 <style>
-  ol {
-    display: grid;
-  }
   svg {
     width: 100%;
   }
@@ -156,19 +139,8 @@ const panels: Panel[] = [
     fill: var(--ink);
   }
   p {
-    padding: 0.9rem 1.25rem 1.5rem;
+    padding: 1rem 1.25rem;
     font-size: 0.9375rem;
     line-height: 1.6;
-  }
-  b {
-    display: block;
-    font-weight: 600;
-    font-size: 1.125rem;
-  }
-  @media (min-width: 44rem) {
-    ol {
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-    }
   }
 </style>
