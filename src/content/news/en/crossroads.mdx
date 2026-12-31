@@ -1,24 +1,33 @@
 ---
 title: How cars get through an intersection
-description: Keeping junctions clear, and freeing cars that were all waiting for each other.
+description: Cars could end up waiting for each other forever. Here is how the game tries to prevent a deadlock, and what it does when one still forms.
 category: devlog
 number: 3
 published: 2026-12-31
+updated: 2027-01-01
 cover: red-light
 ---
 
-The roads in Model Citizen carry cars, taxis and buses. An intersection can jam even when everyone obeys the lights. If a car goes in on green with traffic stopped ahead, it ends up stuck in the middle, and the cross traffic can't move when the lights change.
-
-Cars now wait at the stop line on green if there's no room on the far side. On the stretches we tested, no cars were left stuck for long.
+The roads in Model Citizen carry cars, taxis and buses. The Ori Station intersection started out with no stop lines, signals or crosswalks. All three were added later.
 
 <Compare before="crossing-before" after="crossing-day" caption="Ori Station intersection" />
 
-At small intersections, cars also got stuck waiting for each other. Now the first car to arrive goes first.
+Traffic can jam even when everyone obeys the lights. When everyone is waiting for someone else to move first, nobody can move. That is a deadlock.
 
-<Diagram name="deadlock" caption="Each arrow points to the car being waited for." />
+At signals, the trouble came from cars that went in on green with traffic stopped ahead. They ended up in the middle, and the cross traffic couldn't move when the lights changed. If queues like that stretch across several intersections, they can end up blocking one another.
 
-In early builds, a car would stop for a person, the person would stop for the car, and neither could move. People now watch how a car is moving and step aside early.
+So before a car crosses the stop line, the game checks for a car's length of free space on the far side. If there is none, the car waits at the line, even on green. The check repeats several times a second. The car goes once space opens up, or waits for the next green if the light has changed by then. A car already over the line skips the check and clears the intersection.
 
-<Shot id="walk-migeum-day" />
+At a small junction on Bulgoknam-ro with no signals, three cars locked together. The first was waiting for the second, the second for the third, and the third for the first. Right of way there was decided by comparing two cars at a time. Every pair can have a clear answer and three cars can still form a loop.
 
-Narrow residential streets still jam at times. If you leave a car in the road, drivers behind it honk, then go around.
+Cars approaching that junction now get a place in one order of arrival, with a fixed rule for ties. A car whose path crosses that of someone ahead of it in the order stays out and waits. There are exceptions. A car that is already in, or can't stop in time, goes first whatever its place. A car stuck behind another one is passed over. Once a car's turn comes, it goes as long as its whole path through the junction is clear, even if another car is standing nearby. Giving way again at that point would stop everyone once more. When we ran the same test again, the cars that had been stuck got through. Similar small junctions use the same rule.
+
+If cars still lock together, the game looks for the loop and tries to break it. It takes a car that another car has held up for a few seconds, finds the car it is waiting for, then the car that one is waiting for, and so on. If the trail leads back to the first car, that is a deadlock. The first car then lets the one waiting for it go ahead. It stays put if there is already room to pass. If there isn't, it checks that the road behind is clear and backs up a little. If something is behind it, the game tries the same with another car in the loop. If time runs out before the loop clears, the search starts over.
+
+<Diagram name="deadlock" caption="Preventing a loop at a small junction, and breaking one" />
+
+Cars and people used to get stuck together too. A car would brake automatically for a person, the person would stop for the car, and neither would go first. We took automatic braking off the car you drive. People now judge its speed and direction and step out of the way.
+
+<Shot id="walk-migeum-day" caption="Migeum Station intersection, by day" />
+
+Other cars still stop when someone is in front of them. Before stepping onto a crosswalk, people check whether a stopped car is in the way or a moving one would reach them, and wait on the sidewalk if so. If a car stops across their path halfway over, they walk around it.

@@ -3,57 +3,172 @@ import type { Lang } from '../../lib/i18n';
 interface Props {
   lang: Lang;
 }
+interface Car {
+  x: number;
+  y: number;
+  /** 위쪽이 0도 */
+  turn: number;
+  stopped?: boolean;
+  number?: number;
+}
+interface Panel {
+  name: string;
+  text: string;
+  label: string;
+  cars: Car[];
+  zone?: boolean;
+  /** 물러나기 전에 서 있던 자리 */
+  ghost?: boolean;
+  wait?: string[];
+  go?: string;
+  /** 기다리는 차가 가려는 길 */
+  later?: string[];
+  back?: string;
+}
 const { lang } = Astro.props;
-const label = {
-  ko: '교차로를 위에서 본 그림. 차 세 대가 서로 앞차를 기다리며 멈춰 있다.',
-  en: 'An intersection seen from above. Three cars are stopped, each waiting for another.',
+const words = {
+  ko: {
+    wait: '서로 기다림',
+    waitText: '화살표는 그 차가 기다리는 상대를 가리킵니다. 세 화살표가 고리로 이어져 아무도 움직이지 못합니다.',
+    waitLabel: '작은 삼거리를 위에서 본 그림. 차 세 대의 앞부분이 교차로 가운데에 들어온 채 멈춰 있고, 기다리는 상대를 가리키는 화살표가 고리를 이룬다.',
+    order: '도착 순서대로',
+    orderText: '좌회전하려는 2번과 3번은 1번이 지나갈 때까지 점선 밖에서 기다립니다.',
+    orderLabel: '같은 삼거리. 1번 차가 곧장 지나가고, 좌회전하려는 2번과 3번 차는 가운데 구역 밖에 멈춰 있다.',
+    back: '그래도 맞물리면',
+    backText: '한 대가 조금 물러나고, 그 차를 기다리던 차가 먼저 지나갑니다.',
+    backLabel: '같은 삼거리. 왼쪽 차가 뒤로 물러나 생긴 자리로 오른쪽 차가 좌회전해 빠져나간다.',
+  },
+  en: {
+    wait: 'The loop',
+    waitText: 'Each arrow points to the car being waited for. The three arrows form a loop, so nobody can move.',
+    waitLabel: 'A small T-junction from above. Three cars have stopped with their noses in the middle, and arrows showing who waits for whom form a loop.',
+    order: 'Order of arrival',
+    orderText: 'Cars 2 and 3 want to turn left, so they wait outside the dashed circle until car 1 is through.',
+    orderLabel: 'The same junction. Car 1 drives straight through while cars 2 and 3, both turning left, wait outside the middle.',
+    back: 'If a loop still forms',
+    backText: 'One car backs up a little, and the car that was waiting for it goes first.',
+    backLabel: 'The same junction. The car on the left has backed up, and the car on the right turns left through the space.',
+  },
 }[lang];
-const stripes = Array.from({ length: 9 }, (_, i) => i);
-const cars = [
-  { x: 336, y: 330, turn: 0 },
-  { x: 398, y: 176, turn: 115 },
-  { x: 500, y: 300, turn: -70 },
+// 차는 왼쪽, 오른쪽, 아래에서 들어온다.
+const panels: Panel[] = [
+  {
+    name: words.wait,
+    text: words.waitText,
+    label: words.waitLabel,
+    cars: [
+      { x: 130, y: 175, turn: 90, stopped: true },
+      { x: 257, y: 113, turn: -90, stopped: true },
+      { x: 231, y: 219, turn: 0, stopped: true },
+    ],
+    wait: ['M130 175Q166 222 206 217', 'M231 219Q268 188 262 141', 'M257 113Q190 88 146 149'],
+  },
+  {
+    name: words.order,
+    text: words.orderText,
+    label: words.orderLabel,
+    zone: true,
+    cars: [
+      { x: 70, y: 175, turn: 90, number: 1 },
+      { x: 330, y: 113, turn: -90, stopped: true, number: 2 },
+      { x: 231, y: 268, turn: 0, stopped: true, number: 3 },
+    ],
+    go: 'M120 175H366',
+    later: ['M282 113H232Q169 113 169 176V292', 'M231 220V166Q231 113 178 113H40'],
+  },
+  {
+    name: words.back,
+    text: words.backText,
+    label: words.backLabel,
+    ghost: true,
+    cars: [
+      { x: 90, y: 175, turn: 90 },
+      { x: 257, y: 113, turn: -90 },
+      { x: 231, y: 219, turn: 0, stopped: true },
+    ],
+    go: 'M209 113Q169 113 169 156V306',
+    back: 'M112 175H24',
+  },
 ];
 ---
 
-<svg viewBox="0 0 800 520" role="img" aria-label={label}>
-  <rect width="800" height="520" fill="#4c5154"></rect>
-  <path d="M0 140H260V0H540V140H800V380H540V520H260V380H0Z" fill="#26292b"></path>
-  <g fill="#f0f1ec">
-    {stripes.map((i) => <rect x={272 + i * 29} y="100" width="16" height="34" />)}
-    {stripes.map((i) => <rect x={272 + i * 29} y="386" width="16" height="34" />)}
-    {stripes.slice(0, 8).map((i) => <rect x="220" y={151 + i * 28.5} width="34" height="16" />)}
-    {stripes.slice(0, 8).map((i) => <rect x="546" y={151 + i * 28.5} width="34" height="16" />)}
-  </g>
-  <g stroke="#eba51b" stroke-width="5" fill="none">
-    <path d="M400 0V92M400 428V520M0 260H212M588 260H800"></path>
-  </g>
-  <g stroke="#f0f1ec" stroke-width="4" stroke-dasharray="22 20" opacity=".7">
-    <path d="M330 0V92M470 0V92M330 428V520M470 428V520M0 200H212M0 320H212M588 200H800M588 320H800"></path>
-  </g>
+<ol>
   {
-    cars.map((car) => (
-      <g transform={`translate(${car.x} ${car.y}) rotate(${car.turn})`}>
-        <rect x="-27" y="-54" width="54" height="108" rx="13" fill="#f0f1ec" />
-        <path d="M-20 -22Q0 -32 20 -22L17 -4H-17ZM-17 26H17L20 40Q0 46 -20 40Z" fill="#26292b" />
-        <path d="M-24 50h14M10 50h14" stroke="#e8321f" stroke-width="7" />
-      </g>
+    panels.map((panel) => (
+      <li>
+        <svg viewBox="0 44 400 286" role="img" aria-label={panel.label}>
+          <rect width="400" height="330" fill="#4c5154" />
+          <path d="M0 82H400V206H276Q262 206 262 220V330H138V220Q138 206 124 206H0Z" fill="#26292b" />
+          <path d="M0 144H112M288 144H400M200 232V330" stroke="#eba51b" stroke-width="3" opacity=".55" />
+          {panel.zone && <circle cx="200" cy="144" r="76" fill="none" stroke="#eba51b" stroke-width="4" stroke-dasharray="10 9" />}
+          {panel.ghost && (
+            <rect x="88" y="155" width="84" height="40" rx="10" fill="none" stroke="#f0f1ec" stroke-width="3" stroke-dasharray="7 6" opacity=".55" />
+          )}
+          {panel.cars.map((car) => (
+            <g transform={`translate(${car.x} ${car.y}) rotate(${car.turn})`}>
+              <rect x="-20" y="-42" width="40" height="84" rx="10" fill="#f0f1ec" />
+              <path d="M-15 -19Q0 -26 15 -19L13 -6H-13ZM-13 22H13L15 32Q0 36 -15 32Z" fill="#26292b" />
+              {car.stopped && <path d="M-18 39h11M7 39h11" stroke="#e8321f" stroke-width="6" />}
+            </g>
+          ))}
+          {panel.cars.map((car) => car.number && (
+            <g transform={`translate(${car.x} ${car.y})`}>
+              <circle r="18" fill="#eba51b" />
+              <text y="9" text-anchor="middle">{car.number}</text>
+            </g>
+          ))}
+          {panel.later?.map((d) => (
+            <path d={d} fill="none" stroke="#f0f1ec" stroke-width="4" stroke-dasharray="3 6" opacity=".6" marker-end="url(#deadlock-go)" />
+          ))}
+          {[
+            ...(panel.wait ?? []).map((d) => ({ d, color: '#eba51b', head: 'wait' })),
+            ...(panel.go ? [{ d: panel.go, color: '#f0f1ec', head: 'go' }] : []),
+            ...(panel.back ? [{ d: panel.back, color: '#e8321f', head: 'back' }] : []),
+          ].map((arrow) => (
+            <g fill="none">
+              {arrow.head !== 'go' && <path d={arrow.d} stroke="#1b1d1f" stroke-width="13" stroke-linecap="round" />}
+              <path d={arrow.d} stroke={arrow.color} stroke-width="7" marker-end={`url(#deadlock-${arrow.head})`} />
+            </g>
+          ))}
+          <defs>
+            {Object.entries({ wait: '#eba51b', go: '#f0f1ec', back: '#e8321f' }).map(([name, color]) => (
+              <marker id={`deadlock-${name}`} viewBox="0 0 10 10" refX="4" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto">
+                <path d="M0 0 10 5 0 10Z" fill={color} />
+              </marker>
+            ))}
+          </defs>
+        </svg>
+        <p><b>{panel.name}</b>{panel.text}</p>
+      </li>
     ))
   }
-  <g fill="none" stroke="#eba51b" stroke-width="7" stroke-linecap="butt" marker-end="url(#wait)">
-    <path d="M318 262Q312 214 340 188"></path>
-    <path d="M462 172Q506 182 514 228"></path>
-    <path d="M462 356Q424 392 388 372"></path>
-  </g>
-  <defs>
-    <marker id="wait" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-      <path d="M0 0 10 5 0 10Z" fill="#eba51b"></path>
-    </marker>
-  </defs>
-</svg>
+</ol>
 
 <style>
+  ol {
+    display: grid;
+  }
   svg {
     width: 100%;
+  }
+  text {
+    font: 600 26px var(--text);
+    fill: var(--ink);
+  }
+  p {
+    padding: 0.9rem 1.25rem 1.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  b {
+    display: block;
+    font-weight: 600;
+    font-size: 1.125rem;
+  }
+  @media (min-width: 44rem) {
+    ol {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
   }
 </style>
