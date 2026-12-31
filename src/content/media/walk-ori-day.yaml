@@ -3,6 +3,7 @@ kind: engine
 reviewed: true
 gallery: 15
 press: false
+focus: 40% 50%
 alt:
   ko: "맑은 낮의 광장. 초록 간판의 카페가 있고 사람들이 오간다."
   en: "A sunny plaza with a green-fronted café and people passing through."

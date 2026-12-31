@@ -23,7 +23,8 @@ interface Props {
   available?: readonly Lang[];
   schema?: Record<string, unknown>;
   tone?: 'asphalt' | 'paint';
-  home?: boolean;
+  /** 스크롤에 맞춰 화면을 바꾸는 페이지. 움직임을 줄이라는 설정이면 켜지 않는다. */
+  play?: boolean;
   index?: boolean;
 }
 const {
@@ -36,7 +37,7 @@ const {
   available = langs,
   schema,
   tone = 'asphalt',
-  home = false,
+  play = false,
   index = true,
 } = Astro.props;
 
@@ -81,7 +82,7 @@ const otherHref = !index ? href(other) : available.includes(other) ? href(other,
     <link rel="apple-touch-icon" href={asset('/apple-touch-icon.png')} />
     <link rel="preload" href={road} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={text} as="font" type="font/woff2" crossorigin />
-    {home && <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('play');</script>}
+    {play && <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('play');</script>}
     <slot name="head" />
     {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...schema, ...(schema.image === undefined && { image: cardUrl }) }).replaceAll('<', '\\u003c')} />}
   </head>

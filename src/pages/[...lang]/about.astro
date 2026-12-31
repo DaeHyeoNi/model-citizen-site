@@ -2,10 +2,10 @@
 import { getCollection } from 'astro:content';
 import Actions from '../../components/Actions.astro';
 import Facts from '../../components/Facts.astro';
-import Photo from '../../components/Photo.astro';
+import VerbReel from '../../components/VerbReel.astro';
 import Base from '../../layouts/Base.astro';
 import { byOrder, media } from '../../lib/content';
-import { href, langPaths, t, type Lang } from '../../lib/i18n';
+import { langPaths, t, type Lang } from '../../lib/i18n';
 
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
@@ -23,21 +23,9 @@ const description = {
 const cover = items.find(({ lead }) => lead)!;
 ---
 
-<Base lang={lang} path="/about/" title={t(lang, 'menu.about')} description={description} image={cover.photo.data.image}>
+<Base lang={lang} path="/about/" title={t(lang, 'menu.about')} description={description} image={cover.photo.data.image} play>
   <h1 class="visually-hidden">{t(lang, 'menu.about')}</h1>
-  <!-- 게임의 차림표처럼 가리킨 항목의 화면이 뒤에 뜬다. 가리킨 것이 없으면 첫 항목을 보여 준다. 저절로 넘기지 않는다. -->
-  <ul class="menu">
-    {
-      items.map(({ verb, photo }, index) => (
-        <li class:list={{ on: index === 0 }}>
-          <a href={`${href(lang, '/media/')}${photo.data.gallery ? `#${photo.id}` : ''}`}>
-            <span class="shot"><Photo media={photo} lang={lang} alt="" sizes="100vw" eager={index === 0} /></span>
-            <span class="verb road">{verb}</span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  <VerbReel lang={lang} items={items} />
   <section class="paint">
     <div class="wrap facts">
       <div>
@@ -50,100 +38,6 @@ const cover = items.find(({ lead }) => lead)!;
 </Base>
 
 <style>
-  .menu {
-    position: relative;
-    background: var(--asphalt-deep);
-  }
-  .menu a {
-    display: block;
-    text-decoration: none;
-  }
-  .shot :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .verb {
-    line-height: 1.42;
-  }
-  @media (min-width: 48rem) and (hover: hover) {
-    .menu {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: calc(100svh - var(--header));
-      overflow: hidden;
-    }
-    .menu::before {
-      content: '';
-      position: absolute;
-      z-index: 2;
-      inset: 0 40% 0 0;
-      background: linear-gradient(90deg, rgb(17 19 20 / 0.82), rgb(17 19 20 / 0.55) 55%, transparent);
-      pointer-events: none;
-    }
-    .menu li {
-      display: flex;
-    }
-    .shot {
-      position: absolute;
-      inset: 0;
-      clip-path: inset(0 0 0 100%);
-      pointer-events: none;
-      transition: clip-path 0.4s cubic-bezier(0.6, 0, 0.2, 1);
-    }
-    li.on .shot {
-      clip-path: none;
-    }
-    li:is(:hover, :focus-within) .shot {
-      z-index: 1;
-      clip-path: inset(0);
-    }
-    .verb {
-      position: relative;
-      z-index: 3;
-      display: block;
-      padding: 0 var(--gutter) 0.08em;
-      font-size: min(clamp(2.5rem, 6.2vw, 7.5rem), (100svh - var(--header)) / 10.9);
-    }
-    .menu:not(:has(li:hover, li:focus-within)) li.on .verb,
-    li:is(:hover, :focus-within) .verb {
-      background: var(--jacket);
-      color: var(--ink);
-    }
-    .menu a:focus-visible {
-      outline: 0;
-    }
-    .menu a:focus-visible .verb {
-      outline: 5px solid var(--ink);
-      outline-offset: -9px;
-    }
-  }
-  /* 휴대폰과 태블릿에서는 모든 화면을 펼쳐 놓는다. */
-  @media (max-width: 47.99rem), (hover: none) {
-    .menu {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    }
-    .menu a {
-      position: relative;
-      aspect-ratio: 4 / 3;
-      overflow: hidden;
-    }
-    .shot :global(picture) {
-      position: absolute;
-      inset: 0;
-    }
-    .verb {
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      padding: 0 var(--gutter) 0.12em;
-      background: var(--jacket);
-      color: var(--ink);
-      font-size: 2.5rem;
-    }
-  }
   .facts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
@@ -162,14 +56,3 @@ const cover = items.find(({ lead }) => lead)!;
     line-height: 1.35;
   }
 </style>
-
-<script>
-  // 가리키는 순간 화면이 바로 뜨도록, 첫 화면을 다 그린 뒤 나머지 그림을 받아 둔다.
-  const pointer = matchMedia('(min-width: 48rem) and (hover: hover)');
-  const preload = () => {
-    if (!pointer.matches) return;
-    for (const image of document.querySelectorAll<HTMLImageElement>('.menu img')) image.loading = 'eager';
-  };
-  if (document.readyState === 'complete') preload();
-  else addEventListener('load', preload, { once: true });
-</script>
