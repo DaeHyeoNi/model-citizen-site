@@ -25,7 +25,7 @@ const start = items.findIndex(({ lead }) => lead);
 
 <Base lang={lang} path="/about/" title={t(lang, 'menu.about')} description={description} image={items[start]!.photo.data.image}>
   <h1 class="visually-hidden">{t(lang, 'menu.about')}</h1>
-  <!-- 게임의 차림표처럼 가리킨 항목의 화면이 뒤에 뜬다. 처음에는 모든 항목을 한 번 빠르게 넘기고 lead에서 멈춘다. -->
+  <!-- 게임의 차림표처럼 가리킨 항목의 화면이 뒤에 뜬다. 가리킨 것이 없으면 lead를 보여 준다. 저절로 넘기지 않는다. -->
   <ul class="menu">
     {
       items.map(({ verb, photo }, index) => (
@@ -99,9 +99,6 @@ const start = items.findIndex(({ lead }) => lead);
       z-index: 1;
       clip-path: inset(0);
     }
-    .menu.cut .shot {
-      transition: none;
-    }
     .verb {
       position: relative;
       z-index: 3;
@@ -167,25 +164,12 @@ const start = items.findIndex(({ lead }) => lead);
 </style>
 
 <script>
-  const menu = document.querySelector<HTMLElement>('.menu')!;
-  const items = [...menu.children];
-  const wide = matchMedia('(min-width: 48rem) and (hover: hover) and (prefers-reduced-motion: no-preference)');
-  const start = async () => {
-    if (!wide.matches) return;
-    const images = [...menu.querySelectorAll('img')];
-    for (const image of images) image.loading = 'eager';
-    await Promise.allSettled(images.map((image) => image.decode()));
-    const lead = items.findIndex((item) => item.classList.contains('on'));
-    const show = (at: number) => items.forEach((item, index) => item.classList.toggle('on', index === at));
-    menu.classList.add('cut');
-    for (let at = 0; at < items.length; at++) {
-      if (menu.querySelector(':hover, :focus-within') || !wide.matches) break;
-      show(at);
-      await new Promise((next) => setTimeout(next, 520));
-    }
-    show(lead);
-    menu.classList.remove('cut');
+  // 가리키는 순간 화면이 바로 뜨도록, 첫 화면을 다 그린 뒤 나머지 그림을 받아 둔다.
+  const pointer = matchMedia('(min-width: 48rem) and (hover: hover)');
+  const preload = () => {
+    if (!pointer.matches) return;
+    for (const image of document.querySelectorAll<HTMLImageElement>('.menu img')) image.loading = 'eager';
   };
-  if (document.readyState === 'complete') void start();
-  else addEventListener('load', () => void start(), { once: true });
+  if (document.readyState === 'complete') preload();
+  else addEventListener('load', preload, { once: true });
 </script>
