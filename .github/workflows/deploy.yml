@@ -1,0 +1,65 @@
+name: 배포
+
+# 손으로 실행할 때만 배포한다.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 글꼴 패키지와 Astro가 사용 정보를 밖으로 보내지 않게 한다.
+env:
+  IBM_TELEMETRY_DISABLED: 'true'
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: 공개 금지 정보 검사(파일과 이력)
+        run: npm run leak -- --history --all --require-terms
+        env:
+          PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
+      - run: npm test
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro
+          key: images-${{ hashFiles('src/assets/**', 'src/components/**', 'src/pages/**') }}
+          restore-keys: images-
+      - run: npm run build
+      - run: npm run links
+      - name: 공개 금지 정보 검사(빌드 결과)
+        run: npm run leak -- --dist --require-terms
+        env:
+          PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
