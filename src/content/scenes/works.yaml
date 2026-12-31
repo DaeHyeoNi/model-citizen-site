@@ -1,0 +1,17 @@
+order: 8
+word: { ko: 공사중, en: Road Work }
+alt:
+  ko: 개발 초기의 오리역 교차로. 차선도 신호등도 없는 도로에 공사중이라고 칠해져 있다. 잠시 뒤 횡단보도와 정지선, 신호등이 갖춰진 지금의 모습으로 바뀐다.
+  en: The Ori Station intersection early in development, with no crosswalks or signals and ROAD WORK painted on the asphalt. It changes to the finished intersection as it looks today.
+plate: { wide: ../../assets/scenes/works.jpg, tall: ../../assets/scenes/works-tall.jpg }
+ink:
+  ko: { wide: ../../assets/scenes/works-ko.webp, tall: ../../assets/scenes/works-ko-tall.webp }
+  en: { wide: ../../assets/scenes/works-en.webp, tall: ../../assets/scenes/works-en-tall.webp }
+inkFrom: left
+then:
+  by: stripes
+  ko: { wide: ../../assets/scenes/works-done.jpg, tall: ../../assets/scenes/works-done-tall.jpg }
+  en: { wide: ../../assets/scenes/works-done.jpg, tall: ../../assets/scenes/works-done-tall.jpg }
+focus: { wide: [50, 80], tall: [50, 90] }
+keep: { wide: 97, tall: 97 }
+length: 1

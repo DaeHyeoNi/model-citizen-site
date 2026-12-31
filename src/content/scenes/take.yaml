@@ -1,0 +1,15 @@
+order: 3
+word: { ko: 셀프 계산대, en: Self Checkout }
+alt:
+  ko: 윤슬 매장 안. 주인공이 깨진 진열장에서 보석을 쓸어 담고, 맞은편의 동료가 진열장 안을 가리킨다. 바닥에는 셀프 계산대라고 칠해져 있다.
+  en: Inside Yunseul. He empties a broken display case while his partner points into it from the other side. SELF CHECKOUT is painted on the floor.
+plate: { wide: ../../assets/scenes/take.jpg, tall: ../../assets/scenes/take-tall.jpg }
+ink:
+  ko: { wide: ../../assets/scenes/take-ko.webp, tall: ../../assets/scenes/take-ko-tall.webp }
+  en: { wide: ../../assets/scenes/take-en.webp, tall: ../../assets/scenes/take-en-tall.webp }
+inkFrom: left
+# 윤슬에서 쓸 수 있는 시간(초)
+timer: 18
+focus: { wide: [35, 8], tall: [50, 60] }
+keep: { wide: 90, tall: 98 }
+length: 0.8

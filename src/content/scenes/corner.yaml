@@ -1,0 +1,18 @@
+order: 7
+word: { ko: 분당, en: Bundang }
+alt:
+  ko: 미금역 사거리. 층마다 간판이 붙은 상가 건물 앞에 주인공이 서 있다. 낮이 밤으로 바뀌고 간판에 불이 켜진다. 바닥에는 분당이라고 칠해져 있다.
+  en: The Migeum Station intersection, day turning to night. He stands facing a commercial block covered in signs as they light up. BUNDANG is painted at his feet.
+plate: { wide: ../../assets/scenes/corner-day.jpg, tall: ../../assets/scenes/corner-day-tall.jpg }
+ink:
+  ko: { wide: ../../assets/scenes/corner-day-ko.webp, tall: ../../assets/scenes/corner-day-ko-tall.webp }
+  en: { wide: ../../assets/scenes/corner-day-en.webp, tall: ../../assets/scenes/corner-day-en-tall.webp }
+inkFrom: left
+# 머무는 동안 이 화면으로 바뀐다
+then:
+  by: fade
+  ko: { wide: ../../assets/scenes/corner-night-ko.jpg, tall: ../../assets/scenes/corner-night-ko-tall.jpg }
+  en: { wide: ../../assets/scenes/corner-night-en.jpg, tall: ../../assets/scenes/corner-night-en-tall.jpg }
+focus: { wide: [50, 80], tall: [50, 100] }
+keep: { wide: 98, tall: 99 }
+length: 1

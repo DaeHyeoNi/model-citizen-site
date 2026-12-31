@@ -1,0 +1,19 @@
+order: 5
+word: { ko: 일방통행, en: One Way }
+alt:
+  ko: 산꼭대기 나무 점프대. 주인공이 오토바이를 타고 끝을 향해 올라간다. 널빤지에 일방통행이라고 칠해져 있다.
+  en: A wooden ramp at the top of the mountain. He rides toward the end of it. ONE WAY is painted across the planks.
+plate: { wide: ../../assets/scenes/ramp.jpg, tall: ../../assets/scenes/ramp-tall.jpg }
+ink:
+  ko: { wide: ../../assets/scenes/ramp-ko.webp, tall: ../../assets/scenes/ramp-ko-tall.webp }
+  en: { wide: ../../assets/scenes/ramp-en.webp, tall: ../../assets/scenes/ramp-en-tall.webp }
+inkFrom: bottom
+vanish: { wide: [48.28, 7.64], tall: [48.54, 7.64] }
+actor:
+  image: ../../assets/scenes/ramp-rider.png
+  move: climb
+  wide: [47.46, 47.99, 7.31]
+  tall: [46.35, 47.99, 19.5]
+focus: { wide: [50, 6], tall: [50, 50] }
+keep: { wide: 80, tall: 93 }
+length: 1.1

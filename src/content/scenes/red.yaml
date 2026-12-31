@@ -1,0 +1,21 @@
+# 홈의 첫 장면. 새 장면은 이 폴더에 설명 파일과 그림을 더하면 순서대로 나타난다.
+order: 1
+word: { ko: 모범시민, en: Model Citizen }
+alt:
+  ko: 빨간불에 차들이 멈춰 있는 분당의 대로. 겨자색 점퍼를 입은 주인공이 혼자 오토바이를 타고 정지선을 지나간다. 도로에는 모범시민이라고 칠해져 있다.
+  en: Cars wait at a red light on a wide Bundang road. One man in a mustard jacket rides his motorcycle straight past the stop line. MODEL CITIZEN is painted on the asphalt.
+plate: { wide: ../../assets/scenes/red.jpg, tall: ../../assets/scenes/red-tall.jpg }
+ink:
+  ko: { wide: ../../assets/scenes/red-ko.webp, tall: ../../assets/scenes/red-ko-tall.webp }
+  en: { wide: ../../assets/scenes/red-en.webp, tall: ../../assets/scenes/red-en-tall.webp }
+inkFrom: left
+vanish: { wide: [54.8, 27.6], tall: [56.8, 27.6] }
+actor:
+  image: ../../assets/scenes/red-rider.png
+  move: ride
+  # 왼쪽, 위, 너비(%)
+  wide: [49.38, 47.36, 6.06]
+  tall: [46.34, 41.84, 11.63]
+focus: { wide: [50, 0], tall: [50, 30] }
+keep: { wide: 75, tall: 93.5 }
+length: 0.8

@@ -1,0 +1,13 @@
+order: 2
+word: { ko: 주차금지, en: No Parking }
+alt:
+  ko: 보석상 윤슬 앞. 주인공이 자전거도로에 오토바이를 세워 두고 가게로 걸어간다. 그 바닥에 주차금지라고 칠해져 있다.
+  en: Outside the jewelry store Yunseul. He has left his motorcycle on the bike path and is walking to the door, past the words NO PARKING.
+plate: { wide: ../../assets/scenes/front.jpg, tall: ../../assets/scenes/front-tall.jpg }
+ink:
+  ko: { wide: ../../assets/scenes/front-ko.webp, tall: ../../assets/scenes/front-ko-tall.webp }
+  en: { wide: ../../assets/scenes/front-en.webp, tall: ../../assets/scenes/front-en-tall.webp }
+inkFrom: left
+focus: { wide: [40, 15], tall: [50, 60] }
+keep: { wide: 88, tall: 97 }
+length: 0.7

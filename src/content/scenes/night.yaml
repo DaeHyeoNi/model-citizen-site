@@ -1,0 +1,19 @@
+order: 4
+word: { ko: 천천히, en: Slow }
+alt:
+  ko: 밤의 교차로. 오토바이가 횡단보도를 가로지르고 양쪽에서 순찰차 두 대가 다가온다. 도로에는 천천히라고 칠해져 있다.
+  en: A night intersection. The motorcycle cuts across the crosswalk as two patrol cars close in. SLOW is painted on the road.
+plate: { wide: ../../assets/scenes/night.jpg, tall: ../../assets/scenes/night-tall.jpg }
+ink:
+  ko: { wide: ../../assets/scenes/night-ko.webp, tall: ../../assets/scenes/night-ko-tall.webp }
+  en: { wide: ../../assets/scenes/night-en.webp, tall: ../../assets/scenes/night-en-tall.webp }
+inkFrom: left
+# 경광등이 있는 자리(%)
+lights:
+  wide: [[5.9, 42.5], [68.4, 34.9]]
+  tall: [[93.9, 34.9]]
+# 윤슬을 턴 뒤 붙는 별
+stars: 5
+focus: { wide: [45, 20], tall: [50, 55] }
+keep: { wide: 64, tall: 60 }
+length: 0.8

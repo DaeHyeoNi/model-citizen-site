@@ -1,0 +1,12 @@
+order: 6
+alt:
+  ko: 해 질 녘 하늘. 주인공이 낙하산을 타고 불빛이 켜진 분당 시내 쪽으로 내려간다.
+  en: Dusk. He glides under a parachute toward the lights of Bundang.
+plate: { wide: ../../assets/scenes/glide.jpg, tall: ../../assets/scenes/glide-tall.jpg }
+actor:
+  image: ../../assets/scenes/glider.png
+  move: glide
+  wide: [32.23, 22.22, 35.35]
+  tall: [14.2, 24, 71.7]
+focus: { wide: [50, 20], tall: [50, 20] }
+length: 0.8
