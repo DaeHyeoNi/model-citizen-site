@@ -85,7 +85,7 @@ const verbs = defineCollection({
     order: z.number(),
     verb: both,
     media: reference('media'),
-    /** 처음에 펼쳐 둘 항목 하나 */
+    /** 링크를 공유할 때 대표 그림으로 쓸 항목 하나. 페이지는 늘 첫 항목에서 시작한다. */
     lead: z.boolean().default(false),
   }),
 });
