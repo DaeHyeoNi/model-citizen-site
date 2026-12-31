@@ -95,11 +95,6 @@ const places = defineCollection({
   schema: z.object({ order: z.number(), name: both, day: reference('media'), night: reference('media').optional() }),
 });
 
-const shops = defineCollection({
-  loader: page('shops'),
-  schema: z.object({ order: z.number(), name: both, item: both, price: z.number().int() }),
-});
-
 const facts = defineCollection({
   loader: page('facts'),
   schema: z.object({ order: z.number(), label: both, value: both }),
@@ -121,4 +116,4 @@ const wallpapers = defineCollection({
   schema: ({ image }) => z.object({ order: z.number(), media: reference('media'), phone: image() }),
 });
 
-export const collections = { media, scenes, news, verbs, places, shops, facts, compares, wallpapers };
+export const collections = { media, scenes, news, verbs, places, facts, compares, wallpapers };

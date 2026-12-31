@@ -66,7 +66,7 @@
 | 글 | `src/content/news/{ko,en}/<slug>.mdx`. 두 언어의 파일 이름을 같게 한다. 한쪽만 있으면 그 언어에만 나온다. |
 | 화면 | `src/assets/media/<id>.jpg`와 `src/content/media/<id>.yaml`. `gallery`를 적으면 미디어 페이지에, `press: true`면 보도 자료에 나온다. |
 | 홈의 장면 | `src/assets/scenes/`의 그림과 `src/content/scenes/<id>.yaml`. `order` 순서로 나온다. |
-| 게임 소개의 동사, 장소, 가게, 기본 정보, 비교, 월페이퍼 | `src/content/pages/*.yaml` |
+| 게임 소개의 동사, 장소, 기본 정보, 비교, 월페이퍼 | `src/content/pages/*.yaml` |
 | 메뉴와 단추의 문구 | `src/i18n/ui.ts` |
 
 글 안에서는 `<Shot id>`, `<Compare before after>`, `<Diagram name>`, `<Note>`를 쓴다. 기존 글을 보기로 삼는다.

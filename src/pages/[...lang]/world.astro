@@ -17,26 +17,13 @@ const places = await Promise.all(
 // 낮밤 단추는 짝이 있는 장소에서만 따라다닌다.
 const pairs = places.filter(({ night }) => night);
 const singles = places.filter(({ night }) => !night);
-const shops = (await getCollection('shops')).sort((a, b) => a.data.price - b.data.price);
-const text = {
-  ko: {
-    description: '모범시민의 배경인 분당의 주요 장소.',
-    flyer: '오늘의 특가',
-    fine: '게임 속 가격',
-    price: (value: number) => `${value.toLocaleString('ko-KR')}`,
-    unit: '원',
-  },
-  en: {
-    description: 'Bundang, the setting of Model Citizen, from Yatap Station to the Tancheon by day and by night.',
-    flyer: "Today's specials",
-    fine: 'Same prices tomorrow',
-    price: (value: number) => `₩${value.toLocaleString('en-US')}`,
-    unit: '',
-  },
+const description = {
+  ko: '모범시민의 배경인 분당의 주요 장소.',
+  en: 'Bundang, the setting of Model Citizen, from Yatap Station to the Tancheon by day and by night.',
 }[lang];
 ---
 
-<Base lang={lang} path="/world/" title={t(lang, 'menu.world')} description={text.description} image={pairs[0]!.day.data.image}>
+<Base lang={lang} path="/world/" title={t(lang, 'menu.world')} description={description} image={pairs[0]!.day.data.image}>
   <h1 class="visually-hidden">{t(lang, 'menu.world')}</h1>
   <div class="places">
     {
@@ -65,22 +52,6 @@ const text = {
       ))
     }
   </div>
-
-  <section class="flyer" aria-labelledby="flyer">
-    <h2 id="flyer" class="road">{text.flyer}</h2>
-    <ul>
-      {
-        shops.map(({ data }) => (
-          <li>
-            <span>{data.item[lang]}</span>
-            <b class="road">{text.price(data.price)}<small>{text.unit}</small></b>
-            <span class="shop">{data.name[lang]}</span>
-          </li>
-        ))
-      }
-      <li class="fine road">{text.fine}</li>
-    </ul>
-  </section>
 </Base>
 
 <style>
@@ -153,88 +124,6 @@ const text = {
   .switch:has(:focus-visible) {
     outline: 3px solid var(--paint);
     outline-offset: 3px;
-  }
-
-  /* 상가 유리창에 붙은 행사 전단 */
-  .flyer {
-    padding: clamp(2.5rem, 5vw, 5rem) var(--gutter);
-    background: var(--jacket);
-    color: var(--ink);
-  }
-  .flyer h2 {
-    margin-inline: calc(var(--gutter) * -1);
-    padding: 0.1em var(--gutter) 0.14em;
-    background: var(--brake);
-    color: #fff;
-    font-size: clamp(3.6rem, 13vw, 15rem);
-    line-height: 1.22;
-  }
-  :lang(en) .flyer h2 {
-    font-size: clamp(2.6rem, 11vw, 13rem);
-  }
-  .flyer ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 1.5rem;
-    border-top: 5px solid var(--ink);
-    border-left: 5px solid var(--ink);
-  }
-  .flyer li {
-    display: grid;
-    align-content: space-between;
-    gap: 0.3rem;
-    padding: 0.8rem 1rem 0.7rem;
-    border-right: 5px solid var(--ink);
-    border-bottom: 5px solid var(--ink);
-    font-weight: 600;
-    line-height: 1.4;
-  }
-  .flyer li:first-child {
-    grid-column: span 2;
-    background: var(--paint);
-  }
-  .flyer b {
-    padding-top: 0.14em;
-    color: #a5180b;
-    font-size: clamp(2.7rem, 6.4vw, 8rem);
-    font-weight: 400;
-    line-height: 1.3;
-    white-space: nowrap;
-  }
-  .flyer li:first-child b {
-    font-size: clamp(4.6rem, 11vw, 14rem);
-  }
-  .flyer small {
-    font-size: 0.42em;
-  }
-  .shop {
-    font-weight: 400;
-  }
-  .flyer .fine {
-    grid-column: span 2;
-    align-content: center;
-    background: var(--ink);
-    color: var(--jacket);
-    font-size: clamp(2.2rem, 5.4vw, 6.5rem);
-    font-weight: 400;
-    line-height: 1.24;
-  }
-  /* 물건 13개에 두 칸짜리가 둘이라 칸 수가 2, 4, 8일 때 빈칸이 없다. */
-  @media (min-width: 48rem) {
-    .flyer ul {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 180rem) {
-    .flyer ul {
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-    }
-    .flyer b {
-      font-size: 6.5rem;
-    }
-    .flyer li:first-child b {
-      font-size: 13rem;
-    }
   }
 </style>
 
