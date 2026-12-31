@@ -1,0 +1,251 @@
+/*
+ * 모범시민의 재료는 도로다. 아스팔트, 노면 도료, 자전거도로, 주인공의 겨자색 점퍼, 제동등.
+ * 색을 더하지 않고 이 다섯 가지의 면적으로 강약을 만든다.
+ */
+@font-face {
+  font-family: 'MC Road';
+  src: url('../assets/fonts/road.woff2') format('woff2');
+  font-display: swap;
+  /* 글자가 1em보다 길어서 줄 상자를 실제 획 높이에 맞춘다. */
+  ascent-override: 130%;
+  descent-override: 6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'MC Text';
+  src: url('../assets/fonts/text-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'MC Text';
+  src: url('../assets/fonts/text-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: only light;
+  --asphalt: #1b1d1f;
+  --asphalt-deep: #111314;
+  --asphalt-line: #3a3e42;
+  --paint: #f0f1ec;
+  --paint-dim: #b9bdb9;
+  --ink: #17191a;
+  --ink-dim: #50565a;
+  --jacket: #eba51b;
+  --lane-red: #7a2b38;
+  --brake: #e8321f;
+
+  --road: 'MC Road', 'Do Hyeon', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --text: 'MC Text', 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+
+  --gutter: clamp(1.25rem, 4vw, 9rem);
+  --section: clamp(5rem, 12vw, 11rem);
+  --header: 3.75rem;
+
+  /* 횡단보도 줄무늬. 전환과 구분선이 같은 비율을 쓴다. */
+  --stripe: clamp(2.5rem, 5vw, 6rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  /* 큰 모니터에서는 본문과 단추도 화면과 함께 커진다. 1920px까지는 기본 크기다. */
+  font-size: max(100%, calc(0.6vw + 4.5px));
+  background: var(--asphalt);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header) + 1rem);
+}
+/* 메뉴나 크게 보기 창이 떠 있는 동안 뒤 페이지를 붙잡아 둔다. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+body {
+  margin: 0;
+  background: var(--asphalt);
+  color: var(--paint);
+  font: 400 1.0625rem/1.75 var(--text);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:lang(en) body,
+body:lang(en) {
+  word-break: normal;
+  line-height: 1.65;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--focus, var(--jacket));
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--jacket);
+  color: var(--ink);
+}
+
+/* 노면 글자 */
+:root {
+  /* 두 줄이 되는 제목의 줄 간격. 한글은 세로로 길어서 영문보다 넓게 둔다. */
+  --lines: 1.45;
+}
+:lang(en) {
+  --lines: 1.2;
+}
+.road {
+  font-family: var(--road);
+  font-weight: 400;
+  line-height: 1.44;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+/* 영문은 도로 위 글자처럼 대문자로 쓴다. */
+:lang(en) .road,
+.road:lang(en) {
+  text-transform: uppercase;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.road-xl {
+  font-size: clamp(3.5rem, 10.5vw, 13rem);
+}
+.road-l {
+  font-size: clamp(2.6rem, 6.4vw, 7.5rem);
+}
+.road-m {
+  font-size: clamp(2rem, 3.6vw, 4rem);
+}
+
+.wrap {
+  padding-inline: var(--gutter);
+}
+.paint {
+  background: var(--paint);
+  color: var(--ink);
+  --focus: var(--ink);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 이동 버튼. 정지선처럼 굵은 밑줄 하나로 표시한다. */
+.go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.35rem 1.5rem;
+  background: var(--jacket);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+.go:hover {
+  background: var(--paint);
+}
+.paint .go:hover {
+  background: var(--ink);
+  color: var(--paint);
+}
+.go.quiet {
+  background: none;
+  color: inherit;
+  padding-inline: 0;
+  border-bottom: 4px solid currentColor;
+  min-height: 2.75rem;
+}
+.go.quiet:hover {
+  color: var(--jacket);
+}
+.paint .go.quiet:hover {
+  background: none;
+  color: var(--lane-red);
+}
+
+/* 페이지를 넘길 때 횡단보도가 지나간다. */
+@view-transition {
+  navigation: auto;
+}
+@property --cross {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: none;
+  }
+  ::view-transition-new(root) {
+    animation: cross 0.42s cubic-bezier(0.6, 0, 0.2, 1) both;
+    mask-image: repeating-linear-gradient(100deg, #000 0 calc(var(--stripe) * 2 * var(--cross)), transparent calc(var(--stripe) * 2 * var(--cross)) calc(var(--stripe) * 2));
+  }
+}
+@keyframes cross {
+  from {
+    --cross: 0;
+  }
+  to {
+    --cross: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .go {
+    border: 1px solid ButtonText;
+  }
+}
