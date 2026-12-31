@@ -1,0 +1,61 @@
+---
+import type { Lang } from '../../lib/i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const words = {
+  ko: {
+    label: '계단을 옆에서 자른 그림. 주인공이 움직이는 높이를 나타낸 점선이 디딤판 가운데를 이으며 비스듬히 올라가고, 옆의 경사로는 훨씬 완만하다.',
+    stairs: '계단',
+    ramp: '경사로',
+    walk: '주인공이 움직이는 높이',
+  },
+  en: {
+    label: 'A side view of the stairs. A dotted line, showing the path your character follows, climbs through the middle of every step. The ramp beside them rises far more gently.',
+    stairs: 'Stairs',
+    ramp: 'Ramp',
+    walk: 'The line your character follows',
+  },
+}[lang];
+---
+
+<svg viewBox="0 100 800 340" role="img" aria-label={words.label}>
+  <rect width="800" height="450" fill="#34383a"></rect>
+  <rect y="392" width="800" height="58" fill="#1b1d1f"></rect>
+  <path d="M96 392V375.7H136.2V359.4H176.3V343.2H216.4V326.9H256.6V310.6H296.8V294.3H336.9V278.0H377.0V261.8H417.2V245.5H457.4V229.2H497.5V212.9H537.6V196.6H577.8V180.4H618.0V164.1H658.1H810V392Z" fill="#5d6467"></path>
+  <path d="M96 392L810 303.9" stroke="#e8321f" stroke-width="8" fill="none"></path>
+  <path d="M96 392V375.7H136.2V359.4H176.3V343.2H216.4V326.9H256.6V310.6H296.8V294.3H336.9V278.0H377.0V261.8H417.2V245.5H457.4V229.2H497.5V212.9H537.6V196.6H577.8V180.4H618.0V164.1H658.1H810" stroke="#f0f1ec" stroke-width="4" fill="none"></path>
+  <path d="M-10 392H75.9L638.0 164.1H810" stroke="#eba51b" stroke-width="8" stroke-dasharray="1 15" stroke-linecap="round" fill="none"></path>
+  <g class="words">
+    <text x="330" y="196" text-anchor="end">{words.stairs}</text>
+    <text x="776" y="368" text-anchor="end">{words.ramp}</text>
+  </g>
+</svg>
+<ul>
+  <li><i></i>{words.walk}</li>
+</ul>
+
+<style>
+  svg {
+    width: 100%;
+  }
+  .words {
+    font: 600 30px var(--text);
+    fill: var(--paint);
+  }
+  ul {
+    padding: 1rem 1.25rem;
+    font-size: 0.9375rem;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  i {
+    width: 2rem;
+    height: 0;
+    border-top: 5px dotted var(--jacket);
+  }
+</style>

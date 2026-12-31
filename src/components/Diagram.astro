@@ -2,8 +2,9 @@
 import type { Lang } from '../lib/i18n';
 import Deadlock from './diagrams/Deadlock.astro';
 import LastSeen from './diagrams/LastSeen.astro';
+import Stairs from './diagrams/Stairs.astro';
 
-const drawings = { deadlock: Deadlock, 'last-seen': LastSeen };
+const drawings = { deadlock: Deadlock, 'last-seen': LastSeen, stairs: Stairs };
 
 interface Props {
   name: keyof typeof drawings;
