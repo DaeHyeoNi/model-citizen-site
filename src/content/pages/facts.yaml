@@ -1,0 +1,25 @@
+# 게임 소개와 보도 자료에 함께 쓰는 기본 정보. 플랫폼, 출시일, 등급은 site.config.ts에서 가져온다.
+- id: genre
+  order: 1
+  label: { ko: 장르, en: Genre }
+  value: { ko: 오픈월드 습격 액션, en: Open-world heist action }
+- id: setting
+  order: 2
+  label: { ko: 배경, en: Setting }
+  value: { ko: 경기도 성남시 분당, en: 'Present-day Bundang, South Korea' }
+- id: players
+  order: 3
+  label: { ko: 플레이 인원, en: Players }
+  value: { ko: 1인, en: '1' }
+- id: view
+  order: 4
+  label: { ko: 시점, en: Camera }
+  value: { ko: 1인칭과 3인칭, en: First and third person }
+- id: language
+  order: 5
+  label: { ko: 언어, en: Languages }
+  value: { ko: 한국어 음성과 자막, en: Korean voice and subtitles }
+- id: input
+  order: 6
+  label: { ko: 조작, en: Controls }
+  value: { ko: 키보드와 마우스, en: Keyboard and mouse }

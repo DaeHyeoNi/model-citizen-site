@@ -1,0 +1,11 @@
+image: ../../assets/media/red-light.jpg
+kind: gameplay
+reviewed: true
+gallery: 2
+press: true
+alt:
+  ko: "낮의 넓은 도로. 빨간불과 제한속도 60 표지 아래로 오토바이 한 대가 정지선을 넘고 있다."
+  en: "A wide avenue by day. A motorcycle rolls over the stop line beneath a red light and a 60 km/h sign."
+caption:
+  ko: "이매역 앞"
+  en: "Outside Imae Station."

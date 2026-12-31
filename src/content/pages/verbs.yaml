@@ -1,0 +1,8 @@
+# 게임 소개의 차림표. 위에서 아래로 갈수록 모범시민과 멀어진다.
+- { id: walk, order: 1, verb: { ko: 산책, en: Walk }, media: walk-ori-day }
+- { id: greet, order: 2, verb: { ko: 인사, en: Wave }, media: walk-migeum-day }
+- { id: snack, order: 3, verb: { ko: 쇼핑, en: Buy a snack }, media: shop-bakery-inside }
+- { id: light, order: 4, verb: { ko: 신호 위반, en: Run a red light }, media: red-light }
+- { id: rob, order: 5, verb: { ko: 습격, en: Rob a jeweler }, media: yunseul-take, lead: true }
+- { id: flee, order: 6, verb: { ko: 도주, en: Run }, media: night-crossing }
+- { id: jump, order: 7, verb: { ko: 점프, en: Jump }, media: launch-ramp }

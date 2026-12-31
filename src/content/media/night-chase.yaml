@@ -1,0 +1,10 @@
+image: ../../assets/media/night-crossing.jpg
+kind: gameplay
+reviewed: true
+focus: 60% 40%
+alt:
+  ko: "밤의 교차로. 배낭을 멘 주인공이 오토바이로 횡단보도를 가로지르고 오른쪽 앞에 순찰차가 서 있다."
+  en: "A night intersection. The protagonist rides a motorcycle across a crosswalk with a patrol car ahead on the right."
+caption:
+  ko: "돌마로, 밤"
+  en: "Dolma-ro, at night."

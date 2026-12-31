@@ -1,0 +1,9 @@
+image: ../../assets/media/crossing-before.jpg
+kind: engine
+reviewed: true
+alt:
+  ko: "위에서 본 교차로. 횡단보도와 정지선, 신호등이 없고 모퉁이는 빈 풀밭이다."
+  en: "An intersection from above with no crosswalks, stop lines or signals. The corners are bare grass."
+caption:
+  ko: "오리역 교차로"
+  en: "The Ori Station intersection."

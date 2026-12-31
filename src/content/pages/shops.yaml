@@ -1,0 +1,66 @@
+# 게임 속 가게와 파는 간식. 값은 게임 안 가격이다.
+- id: jeonyeok-store
+  order: 1
+  name: { ko: 저녁상회, en: Evening Store }
+  item: { ko: 삼각김밥, en: Triangle gimbap }
+  price: 2600
+- id: gureum-bakery
+  order: 2
+  name: { ko: 구름 제과점, en: Cloud Bakery }
+  item: { ko: 단팥빵, en: Red bean bun }
+  price: 3700
+- id: oneul-mart
+  order: 3
+  name: { ko: 오늘 마트, en: Today Mart }
+  item: { ko: 과일 컵, en: Fruit cup }
+  price: 3200
+- id: dalbit-coffee
+  order: 4
+  name: { ko: 달빛 커피, en: Moonlight Coffee }
+  item: { ko: 우유 크림빵, en: Milk cream bun }
+  price: 4100
+- id: seohyeon-bakery
+  order: 5
+  name: { ko: 서현 제과, en: Seohyeon Bakery }
+  item: { ko: 소금빵, en: Salt bread }
+  price: 3200
+- id: sunae-picnic
+  order: 6
+  name: { ko: 수내 소풍점, en: Sunae Picnic Shop }
+  item: { ko: 유부초밥, en: Inari sushi }
+  price: 3400
+- id: lakeside-stand
+  order: 7
+  name: { ko: 호숫가 매점, en: Lakeside Stand }
+  item: { ko: 과일 도시락, en: Boxed fruit }
+  price: 3800
+- id: crescent-bakery
+  order: 8
+  name: { ko: 초승달 베이커리, en: Crescent Moon Bakery }
+  item: { ko: 밤 크림빵, en: Chestnut cream bun }
+  price: 3600
+- id: migeum-24
+  order: 9
+  name: { ko: 미금 24시, en: Migeum 24 }
+  item: { ko: 계란 김밥, en: Egg gimbap }
+  price: 2900
+- id: plaza-cafe
+  order: 10
+  name: { ko: 광장 카페, en: Plaza Café }
+  item: { ko: 유자 파운드, en: Yuzu pound cake }
+  price: 3900
+- id: gorae-gimbap
+  order: 11
+  name: { ko: 고래김밥, en: Whale Gimbap }
+  item: { ko: 참치김밥, en: Tuna gimbap }
+  price: 4200
+- id: night-train-coffee
+  order: 12
+  name: { ko: 밤열차커피, en: Night Train Coffee }
+  item: { ko: 연유라테, en: Condensed milk latte }
+  price: 3800
+- id: first-train-store
+  order: 13
+  name: { ko: 첫차편의점, en: First Train Convenience }
+  item: { ko: 과일샌드, en: Fruit sandwich }
+  price: 3100

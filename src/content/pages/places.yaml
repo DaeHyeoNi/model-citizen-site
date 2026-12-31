@@ -1,0 +1,9 @@
+# 분당 페이지의 장소. 같은 자리의 밤 화면이 있으면 night에 적는다. 밤 화면이 없는 곳은 페이지 아래쪽에 모인다.
+- { id: migeum, order: 1, name: { ko: 미금역, en: Migeum Station }, day: corner-day, night: corner-night }
+- { id: migeum-24, order: 2, name: { ko: 미금 24시, en: Migeum 24 }, day: market-day, night: market-night }
+- { id: dolma-ro, order: 3, name: { ko: 돌마로, en: Dolma-ro }, day: tower-day, night: tower-night }
+- { id: ori, order: 4, name: { ko: 오리역, en: Ori Station }, day: walk-ori-day, night: walk-ori-night }
+- { id: ori-crossing, order: 5, name: { ko: 오리역 교차로, en: Ori Crossing }, day: crossing-day, night: crossing-night }
+- { id: tancheon, order: 6, name: { ko: 탄천, en: Tancheon }, day: walk-footbridge-day, night: walk-footbridge-night }
+- { id: yatap, order: 7, name: { ko: 야탑역, en: Yatap Station }, day: yunseul-front }
+- { id: bulgoksan, order: 8, name: { ko: 불곡산, en: Bulgoksan }, day: summit }

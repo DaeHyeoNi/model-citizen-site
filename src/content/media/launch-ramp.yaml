@@ -1,0 +1,11 @@
+image: ../../assets/media/launch-ramp.jpg
+kind: gameplay
+reviewed: true
+gallery: 3
+press: true
+alt:
+  ko: "조명이 켜진 긴 나무 점프대를 오토바이가 오르고 있다. 점프대 끝은 밤하늘로 이어진다."
+  en: "A motorcycle climbs a long, lamplit wooden ramp that ends in the night sky."
+caption:
+  ko: "불곡산 점프대"
+  en: "The ramp on Bulgoksan."
