@@ -1,4 +1,2 @@
-# 화면 페이지의 비교. labels가 change면 이전과 지금, time이면 낮과 밤으로 표시한다.
-- { id: market, order: 1, before: market-before, after: market-day, labels: change, title: { ko: 미금역 상가, en: Migeum Station shops } }
-- { id: crossing, order: 2, before: crossing-before, after: crossing-day, labels: change, title: { ko: 오리역 교차로, en: Ori Station intersection } }
-- { id: corner, order: 3, before: corner-day, after: corner-night, labels: time, title: { ko: 미금역 사거리, en: Migeum Station intersection } }
+# 미디어 페이지의 낮과 밤 비교. 예전 개발 화면은 싣지 않는다.
+- { id: corner, order: 1, day: corner-day, night: corner-night, title: { ko: 미금역 사거리, en: Migeum Station intersection } }

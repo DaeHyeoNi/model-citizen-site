@@ -66,7 +66,7 @@
 | 글 | `src/content/news/{ko,en}/<slug>.mdx`. 두 언어의 파일 이름을 같게 한다. 한쪽만 있으면 그 언어에만 나온다. |
 | 화면 | `src/assets/media/<id>.jpg`와 `src/content/media/<id>.yaml`. `gallery`를 적으면 미디어 페이지에, `press: true`면 보도 자료에 나온다. |
 | 홈의 장면 | `src/assets/scenes/`의 그림과 `src/content/scenes/<id>.yaml`. `order` 순서로 나온다. |
-| 게임 소개의 동사, 장소, 기본 정보, 비교, 월페이퍼 | `src/content/pages/*.yaml` |
+| 게임 소개의 동사, 장소, 기본 정보, 낮과 밤 비교, 월페이퍼 | `src/content/pages/*.yaml` |
 | 메뉴와 단추의 문구 | `src/i18n/ui.ts` |
 
 글 안에서는 `<Shot id>`, `<Compare before after>`, `<Diagram name>`, `<Note>`를 쓴다. 기존 글을 보기로 삼는다.
@@ -79,6 +79,8 @@
 - `src/assets/media`의 게임 화면은 색과 해상도를 보정하고 HUD, 좌표, 실제 상호를 지울 수 있다. 게임에 없는 것을 그려 넣지는 않는다.
 - `src/assets/scenes`의 장면은 게임 화면으로 만든 키 아트다. 노면 글자와 하늘색만 새로 넣고, 게임에 없는 기능이나 사건을 만들지 않는다. 미디어 페이지와 보도 자료에는 쓰지 않는다.
 - `reviewed: true`는 비공개 정보, 상표, 줄거리 노출, 이용 권한을 확인했다는 뜻이다.
+
+미디어 페이지의 비교는 같은 자리의 낮과 밤만 싣는다. 예전 개발 화면은 지금의 게임으로 보일 수 있어 싣지 않는다.
 
 영상은 저장소에 두지 않는다. YouTube에 올리고 `site.config.ts`의 `trailer`에 id를 적는다.
 

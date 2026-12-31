@@ -16,24 +16,20 @@ const text = {
   ko: {
     title: '미디어',
     description: '모범시민의 스크린샷과 월페이퍼.',
-    compare: '비교',
+    compare: '낮과 밤',
     wallpapers: '월페이퍼',
     desktop: '데스크톱',
     phone: '휴대폰',
   },
   en: {
     title: 'Media',
-    description: 'Work-in-progress screenshots from Model Citizen: Bundang by day and night, build comparisons, and wallpapers for desktop and phone.',
-    compare: 'Same spot',
+    description: 'Work-in-progress screenshots from Model Citizen: Bundang by day and night, and wallpapers for desktop and phone.',
+    compare: 'Day and night',
     wallpapers: 'Wallpapers',
     desktop: 'Desktop',
     phone: 'Phone',
   },
 }[lang];
-const labels = {
-  change: [t(lang, 'compareBefore'), t(lang, 'compareAfter')],
-  time: [t(lang, 'compareDay'), t(lang, 'compareNight')],
-} as const;
 const shots = await gallery();
 const compares = (await getCollection('compares')).sort(byOrder);
 const wallpapers = await Promise.all(
@@ -60,10 +56,10 @@ const wallpapers = await Promise.all(
         <article>
           <h3 class="road">{data.title[lang]}</h3>
           <Compare
-            before={data.before.id}
-            after={data.after.id}
-            beforeLabel={labels[data.labels][0]}
-            afterLabel={labels[data.labels][1]}
+            before={data.day.id}
+            after={data.night.id}
+            beforeLabel={t(lang, 'compareDay')}
+            afterLabel={t(lang, 'compareNight')}
             sizes="100vw"
           />
         </article>

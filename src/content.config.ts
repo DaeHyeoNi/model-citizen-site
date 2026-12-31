@@ -100,13 +100,13 @@ const facts = defineCollection({
   schema: z.object({ order: z.number(), label: both, value: both }),
 });
 
+/** 미디어 페이지의 비교. 같은 자리의 낮과 밤만 싣는다. */
 const compares = defineCollection({
   loader: page('compares'),
   schema: z.object({
     order: z.number(),
-    before: reference('media'),
-    after: reference('media'),
-    labels: z.enum(['change', 'time']),
+    day: reference('media'),
+    night: reference('media'),
     title: both,
   }),
 });
