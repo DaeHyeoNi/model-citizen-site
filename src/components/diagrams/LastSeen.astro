@@ -1,0 +1,98 @@
+---
+import type { Lang } from '../../lib/i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const words = {
+  ko: {
+    label: '도로망을 위에서 본 그림. 플레이어는 큰길에서 골목으로 꺾어 사라졌고, 순찰차 두 대는 마지막으로 본 갈림길로 간다.',
+    seen: '마지막으로 본 곳',
+    you: '플레이어',
+    known: '경찰이 본 길',
+    real: '실제로 간 길',
+    patrol: '순찰차',
+  },
+  en: {
+    label: 'A road network from above. The player has turned off the main road into a side street, while two patrol cars head for the junction where they last saw him.',
+    seen: 'Last seen here',
+    you: 'You',
+    known: 'What the police saw',
+    real: 'What you did next',
+    patrol: 'Patrol cars',
+  },
+}[lang];
+---
+
+<svg viewBox="0 0 800 520" role="img" aria-label={words.label}>
+  <rect width="800" height="520" fill="#34383a"></rect>
+  <g stroke="#1b1d1f" fill="none">
+    <path d="M-10 400H810M300 -10V530M620 -10V530" stroke-width="58"></path>
+    <path d="M-10 150H810M120 -10V530M470 150V400M300 270H470M620 280H810" stroke-width="32"></path>
+  </g>
+  <g stroke="#f0f1ec" stroke-width="3" stroke-dasharray="18 16" opacity=".35" fill="none">
+    <path d="M-10 400H810M300 -10V530M620 -10V530"></path>
+  </g>
+  <path d="M-10 400H300" stroke="#eba51b" stroke-width="12" fill="none"></path>
+  <path d="M300 400V270H470V150H706" stroke="#f0f1ec" stroke-width="8" stroke-dasharray="4 14" stroke-linecap="round" fill="none"></path>
+  <g fill="none" stroke="#e8321f" stroke-width="8">
+    <path d="M620 40V372Q620 400 592 400H356M130 -4V-10"></path>
+    <path d="M340 380 318 400 340 420"></path>
+  </g>
+  <g transform="translate(620 96)">
+    <rect x="-17" y="-34" width="34" height="68" rx="8" fill="#f0f1ec"></rect>
+    <path d="M-17 -4h34v9h-34z" fill="#e8321f"></path>
+  </g>
+  <g transform="translate(540 400) rotate(90)">
+    <rect x="-17" y="-34" width="34" height="68" rx="8" fill="#f0f1ec"></rect>
+    <path d="M-17 -4h34v9h-34z" fill="#e8321f"></path>
+  </g>
+  <circle cx="300" cy="400" r="17" fill="none" stroke="#eba51b" stroke-width="8"></circle>
+  <circle cx="712" cy="150" r="15" fill="#eba51b"></circle>
+  <g class="words">
+    <text x="278" y="462" text-anchor="end">{words.seen}</text>
+    <text x="786" y="206" text-anchor="end">{words.you}</text>
+  </g>
+</svg>
+<ul>
+  <li><i class="known"></i>{words.known}</li>
+  <li><i class="real"></i>{words.real}</li>
+  <li><i class="patrol"></i>{words.patrol}</li>
+</ul>
+
+<style>
+  svg {
+    width: 100%;
+  }
+  .words {
+    font: 600 30px var(--text);
+    fill: var(--paint);
+    paint-order: stroke;
+    stroke: var(--asphalt);
+    stroke-width: 10px;
+    stroke-linejoin: round;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    padding: 1rem 1.25rem;
+    font-size: 0.9375rem;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  i {
+    width: 2rem;
+    height: 0;
+    border-top: 5px solid var(--jacket);
+  }
+  .real {
+    border-top: 5px dotted var(--paint);
+  }
+  .patrol {
+    border-color: var(--brake);
+  }
+</style>

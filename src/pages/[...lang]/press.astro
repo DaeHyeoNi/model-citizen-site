@@ -1,0 +1,248 @@
+---
+import { getImage } from 'astro:assets';
+import Facts from '../../components/Facts.astro';
+import Photo from '../../components/Photo.astro';
+import Base from '../../layouts/Base.astro';
+import { phaseView, pressShots } from '../../lib/content';
+import { asset, href, langPaths, t, type Lang } from '../../lib/i18n';
+import { site } from '../../lib/site';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const text = {
+  ko: {
+    title: '보도 자료',
+    description: '모범시민의 게임 정보, 로고, 스크린샷.',
+    about: '모범시민은 경기도 성남시 분당을 배경으로 한 싱글플레이 오픈월드 습격 액션 게임입니다.',
+    status: '현재 Windows PC용으로 개발 중입니다.',
+    logos: '로고',
+    light: '어두운 배경용',
+    dark: '밝은 배경용',
+    screens: '스크린샷',
+    screensNote: 'HUD와 일부 글자를 지우고 색과 해상도를 보정한 화면입니다.',
+    terms: '이용 조건',
+    termsBody: [
+      '이 페이지의 로고와 스크린샷은 기사, 리뷰, 영상, 방송에 별도 허락 없이 사용할 수 있습니다. 수익을 창출하는 영상에도 사용할 수 있습니다.',
+      '출처를 "모범시민 / Model Citizen", "© OpenStreetMap contributors"로 표기해 주십시오.',
+      '상품 제작이나 다른 제품의 광고에는 사용할 수 없습니다. 로고의 비율과 색은 변경하지 마십시오.',
+    ],
+    contact: '문의',
+  },
+  en: {
+    title: 'Press',
+    description: 'Description, fact sheet, logos and high-resolution screenshots for Model Citizen.',
+    about: 'Model Citizen is a single-player open-world heist game set in Bundang, a planned city south of Seoul. Players walk and drive its streets, wave to the neighbors and rob the jeweler.',
+    status: 'It is in development for Windows PC.',
+    logos: 'Logos',
+    light: 'For dark backgrounds',
+    dark: 'For light backgrounds',
+    screens: 'Screenshots',
+    screensNote: 'The HUD and some lettering have been removed, color adjusted, and some images upscaled.',
+    terms: 'Terms of use',
+    termsBody: [
+      'You may use the logos and screenshots on this page in articles, reviews, videos and streams about Model Citizen without asking, monetized or not.',
+      'Please credit "모범시민 / Model Citizen" and "© OpenStreetMap contributors".',
+      'They may not be used on merchandise or to advertise other products. Please keep the logo in its original proportions and colors.',
+    ],
+    contact: 'Contact',
+  },
+}[lang];
+
+const shots = await Promise.all(
+  (await pressShots()).map(async (entry) => ({
+    entry,
+    file: await getImage({ src: entry.data.image, format: 'jpg', quality: 92 }),
+  })),
+);
+const logos = (['ko', 'en'] as const).flatMap((code) =>
+  (['light', 'dark'] as const).map((tone) => ({
+    tone,
+    name: `model-citizen-logo-${code}-${tone}`,
+    alt: `${t(code, 'gameName')} ${tone === 'light' ? text.light : text.dark}`,
+  })),
+);
+const { pressEmail } = site.support;
+const { workInProgress } = await phaseView(lang);
+---
+
+<Base lang={lang} path="/press/" title={text.title} description={text.description} tone="paint">
+  <header class="wrap"><h1 class="road road-xl">{text.title}</h1></header>
+  <div class="wrap split">
+    <p class="about">{text.about}{workInProgress && ` ${text.status}`}</p>
+    <Facts lang={lang} />
+  </div>
+
+  <section class="wrap" aria-labelledby="logos">
+    <h2 id="logos" class="road road-l">{text.logos}</h2>
+    <ul class="logos">
+      {
+        logos.map(({ name, tone, alt }) => (
+          <li class={tone}>
+            <img src={asset(`/press/${name}.svg`)} alt={alt} width="466" height="212" loading="lazy" />
+            <p>
+              <span>{tone === 'light' ? text.light : text.dark}</span>
+              <a href={asset(`/press/${name}.svg`)} download aria-label={`${alt}, SVG`}>SVG</a>
+              <a href={asset(`/press/${name}.png`)} download aria-label={`${alt}, PNG`}>PNG</a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="screens" aria-labelledby="screens">
+    <div class="wrap">
+      <h2 id="screens" class="road road-l">{text.screens}</h2>
+      <p>{text.screensNote}</p>
+    </div>
+    <ul>
+      {
+        shots.map(({ entry, file }) => (
+          <li>
+            <a href={file.src} download={`model-citizen-${entry.id}.jpg`}>
+              <Photo media={entry} lang={lang} sizes="(min-width: 72rem) 32vw, (min-width: 48rem) 48vw, 100vw" />
+              <span>{entry.data.caption[lang]} <small>{entry.data.image.width}×{entry.data.image.height}</small></span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <div class="wrap split terms">
+    <section>
+      <h2 class="road road-l">{text.terms}</h2>
+      {text.termsBody.map((paragraph) => <p>{paragraph}</p>)}
+      <p><a href={href(lang, '/credits/')}>{t(lang, 'credits')}</a></p>
+    </section>
+    {
+      pressEmail && (
+        <section>
+          <h2 class="road road-l">{text.contact}</h2>
+          <p><a href={`mailto:${pressEmail}`}>{pressEmail}</a></p>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  header {
+    padding-top: clamp(1.5rem, 3vw, 3rem);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 3rem clamp(2rem, 6vw, 7rem);
+    padding-block: clamp(2rem, 4vw, 4rem) var(--section);
+  }
+  .split p {
+    max-width: 42rem;
+    margin-top: 1rem;
+  }
+  .split .about {
+    max-width: 34rem;
+    margin: 0;
+    font-size: clamp(1.25rem, 1.7vw, 1.8rem);
+    font-weight: 600;
+  }
+  a {
+    text-underline-offset: 0.3em;
+    text-decoration-thickness: 2px;
+  }
+  .logos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 2rem;
+    border: 6px solid var(--asphalt);
+  }
+  .logos li {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding: clamp(1.25rem, 3vw, 3rem);
+  }
+  .logos .light {
+    background: var(--asphalt);
+    color: var(--paint);
+  }
+  .logos img {
+    width: auto;
+    height: clamp(3.5rem, 9vw, 9rem);
+    margin: auto;
+  }
+  .logos p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+  .logos span {
+    margin-right: auto;
+  }
+  .logos a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+  .screens {
+    padding-top: var(--section);
+  }
+  .screens ul {
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+    gap: 2rem clamp(0.75rem, 1.25vw, 1.5rem);
+    padding: 2rem var(--gutter) 0;
+  }
+  .screens a {
+    display: block;
+    text-decoration: none;
+  }
+  .screens a:hover span {
+    text-decoration: underline;
+  }
+  .screens span {
+    display: block;
+    margin-top: 0.6rem;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .screens small {
+    display: block;
+    font-size: 0.9375rem;
+    color: var(--ink-dim);
+  }
+  .screens :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .terms {
+    padding-top: var(--section);
+  }
+  .logos .light {
+    --focus: var(--jacket);
+  }
+  .screens p {
+    margin-top: 1rem;
+  }
+  @media (max-width: 72rem) {
+    .screens ul {
+      --columns: 2;
+    }
+  }
+  @media (max-width: 60rem) {
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 40rem) {
+    .screens ul {
+      --columns: 1;
+    }
+    .logos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,191 @@
+---
+import { getCollection } from 'astro:content';
+import Actions from '../../components/Actions.astro';
+import Facts from '../../components/Facts.astro';
+import Photo from '../../components/Photo.astro';
+import Base from '../../layouts/Base.astro';
+import { byOrder, media } from '../../lib/content';
+import { href, langPaths, t, type Lang } from '../../lib/i18n';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const items = await Promise.all(
+  (await getCollection('verbs')).sort(byOrder).map(async ({ data }) => ({ ...data, verb: data.verb[lang], photo: await media(data.media.id) })),
+);
+const lead = {
+  ko: '분당을 배경으로 한 싱글플레이 오픈월드 습격 액션 게임',
+  en: 'Walk the streets of Bundang, drive them, rob the jeweler on them. Single-player, first or third person.',
+}[lang];
+const description = {
+  ko: '모범시민의 게임 소개와 기본 정보. 장르, 배경, 플랫폼, 출시일을 확인할 수 있습니다.',
+  en: 'What you do in Model Citizen, plus platform, release date, languages and controls.',
+}[lang];
+const start = items.findIndex(({ lead }) => lead);
+---
+
+<Base lang={lang} path="/about/" title={t(lang, 'menu.about')} description={description} image={items[start]!.photo.data.image}>
+  <h1 class="visually-hidden">{t(lang, 'menu.about')}</h1>
+  <!-- 게임의 차림표처럼 가리킨 항목의 화면이 뒤에 뜬다. 처음에는 모든 항목을 한 번 빠르게 넘기고 lead에서 멈춘다. -->
+  <ul class="menu">
+    {
+      items.map(({ verb, photo }, index) => (
+        <li class:list={{ on: index === start }}>
+          <a href={`${href(lang, '/media/')}${photo.data.gallery ? `#${photo.id}` : ''}`}>
+            <span class="shot"><Photo media={photo} lang={lang} alt="" sizes="100vw" eager={index === start} /></span>
+            <span class="verb road">{verb}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <section class="paint">
+    <div class="wrap facts">
+      <div>
+        <p class="lead">{lead}</p>
+        <Actions lang={lang} />
+      </div>
+      <Facts lang={lang} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .menu {
+    position: relative;
+    background: var(--asphalt-deep);
+  }
+  .menu a {
+    display: block;
+    text-decoration: none;
+  }
+  .shot :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .verb {
+    line-height: 1.42;
+  }
+  @media (min-width: 48rem) and (hover: hover) {
+    .menu {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: calc(100svh - var(--header));
+      overflow: hidden;
+    }
+    .menu::before {
+      content: '';
+      position: absolute;
+      z-index: 2;
+      inset: 0 40% 0 0;
+      background: linear-gradient(90deg, rgb(17 19 20 / 0.82), rgb(17 19 20 / 0.55) 55%, transparent);
+      pointer-events: none;
+    }
+    .menu li {
+      display: flex;
+    }
+    .shot {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 0 0 100%);
+      pointer-events: none;
+      transition: clip-path 0.4s cubic-bezier(0.6, 0, 0.2, 1);
+    }
+    li.on .shot {
+      clip-path: none;
+    }
+    li:is(:hover, :focus-within) .shot {
+      z-index: 1;
+      clip-path: inset(0);
+    }
+    .menu.cut .shot {
+      transition: none;
+    }
+    .verb {
+      position: relative;
+      z-index: 3;
+      display: block;
+      padding: 0 var(--gutter) 0.08em;
+      font-size: min(clamp(2.5rem, 6.2vw, 7.5rem), (100svh - var(--header)) / 10.9);
+    }
+    .menu:not(:has(li:hover, li:focus-within)) li.on .verb,
+    li:is(:hover, :focus-within) .verb {
+      background: var(--jacket);
+      color: var(--ink);
+    }
+    .menu a:focus-visible {
+      outline: 0;
+    }
+    .menu a:focus-visible .verb {
+      outline: 5px solid var(--ink);
+      outline-offset: -9px;
+    }
+  }
+  /* 휴대폰과 태블릿에서는 모든 화면을 펼쳐 놓는다. */
+  @media (max-width: 47.99rem), (hover: none) {
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    }
+    .menu a {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+    }
+    .shot :global(picture) {
+      position: absolute;
+      inset: 0;
+    }
+    .verb {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      padding: 0 var(--gutter) 0.12em;
+      background: var(--jacket);
+      color: var(--ink);
+      font-size: 2.5rem;
+    }
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 3rem clamp(2rem, 7vw, 8rem);
+    padding-block: clamp(3.5rem, 7vw, 8rem);
+  }
+  .lead {
+    max-width: 24ch;
+    margin-bottom: 2rem;
+    font-size: clamp(1.5rem, 2.4vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  :lang(en) .lead {
+    max-width: 28ch;
+    line-height: 1.35;
+  }
+</style>
+
+<script>
+  const menu = document.querySelector<HTMLElement>('.menu')!;
+  const items = [...menu.children];
+  const wide = matchMedia('(min-width: 48rem) and (hover: hover) and (prefers-reduced-motion: no-preference)');
+  const start = async () => {
+    if (!wide.matches) return;
+    const images = [...menu.querySelectorAll('img')];
+    for (const image of images) image.loading = 'eager';
+    await Promise.allSettled(images.map((image) => image.decode()));
+    const lead = items.findIndex((item) => item.classList.contains('on'));
+    const show = (at: number) => items.forEach((item, index) => item.classList.toggle('on', index === at));
+    menu.classList.add('cut');
+    for (let at = 0; at < items.length; at++) {
+      if (menu.querySelector(':hover, :focus-within') || !wide.matches) break;
+      show(at);
+      await new Promise((next) => setTimeout(next, 520));
+    }
+    show(lead);
+    menu.classList.remove('cut');
+  };
+  if (document.readyState === 'complete') void start();
+  else addEventListener('load', () => void start(), { once: true });
+</script>

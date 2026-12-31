@@ -1,0 +1,38 @@
+---
+import type { GetStaticPaths } from 'astro';
+import NewsList from '../../../../components/NewsList.astro';
+import Base from '../../../../layouts/Base.astro';
+import { articles, categoriesOf, type Category } from '../../../../lib/content';
+import { defaultLang, langs, t, type Lang } from '../../../../lib/i18n';
+
+export const getStaticPaths = (async () => {
+  const perLang = await Promise.all(langs.map(async (lang) => ({ lang, categories: categoriesOf(await articles(lang)) })));
+  return perLang.flatMap(({ lang, categories }) =>
+    categories.map((category) => ({
+      params: { lang: lang === defaultLang ? undefined : lang, category },
+      props: {
+        lang,
+        category,
+        available: perLang.filter((other) => other.categories.includes(category)).map((other) => other.lang),
+      },
+    })),
+  );
+}) satisfies GetStaticPaths;
+interface Props {
+  lang: Lang;
+  category: Category;
+  available: Lang[];
+}
+const { lang, category, available } = Astro.props;
+const all = await articles(lang);
+const items = all.filter((article) => article.data.category === category);
+const title = t(lang, `category.${category}`);
+const description = {
+  ko: `모범시민의 ${title} 모음. ${items.slice(0, 3).map((item) => item.data.title).join(' · ')}`,
+  en: `${title} posts from Model Citizen. ${items.slice(0, 3).map((item) => item.data.title).join(' · ')}`,
+}[lang];
+---
+
+<Base lang={lang} path={`/news/category/${category}/`} title={title} description={description} available={available} tone="paint">
+  <NewsList lang={lang} title={title} items={items} categories={categoriesOf(all)} current={category} />
+</Base>

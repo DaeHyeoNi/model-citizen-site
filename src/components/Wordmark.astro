@@ -1,0 +1,23 @@
+---
+import type { Lang } from '../lib/i18n';
+import hangul from '../assets/brand/wordmark-ko.svg?raw';
+import latin from '../assets/brand/wordmark-en.svg?raw';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<span class="wordmark" aria-hidden="true" set:html={lang === 'ko' ? hangul : latin} />
+
+<style>
+  .wordmark {
+    display: block;
+  }
+  .wordmark :global(svg) {
+    width: 100%;
+    height: auto;
+    fill: currentColor;
+  }
+</style>

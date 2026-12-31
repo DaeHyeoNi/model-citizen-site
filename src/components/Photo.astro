@@ -1,0 +1,46 @@
+---
+import { Picture } from 'astro:assets';
+import type { Lang } from '../lib/i18n';
+import type { Media } from '../lib/content';
+
+interface Props {
+  media: Media;
+  lang: Lang;
+  /** 화면에서 차지하는 폭. 브라우저가 알맞은 크기를 고르는 데 쓴다. */
+  sizes: string;
+  /** 잘라 쓸 때의 비율. 예: 4 / 5 */
+  ratio?: number;
+  /** 잘라 쓸 때 남길 위치. sharp의 position 값 */
+  position?: string;
+  eager?: boolean;
+  class?: string;
+  /** 바로 옆 글이 같은 내용을 말하면 빈 문자열을 준다. */
+  alt?: string;
+}
+const { media, lang, sizes, ratio, position = 'center', eager = false, class: className, alt } = Astro.props;
+const { focus } = media.data;
+const source = media.data.image;
+const own = source.width / source.height;
+const width = ratio && ratio < own ? Math.round(source.height * ratio) : source.width;
+const height = Math.round(width / (ratio ?? own));
+const widths = [480, 800, 1200, 1700, 2560].filter((w) => w < width).concat(width);
+---
+
+<Picture
+  src={source}
+  alt={alt ?? media.data.alt[lang]}
+  width={width}
+  height={height}
+  fit="cover"
+  position={position}
+  formats={['avif']}
+  fallbackFormat="webp"
+  quality={64}
+  widths={widths}
+  sizes={sizes}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  fetchpriority={eager ? 'high' : 'auto'}
+  class={className}
+  style={focus && `object-position:${focus}`}
+/>

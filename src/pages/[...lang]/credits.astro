@@ -1,0 +1,98 @@
+---
+import oflRoad from '../../../fonts/OFL-DoHyeon.txt?url';
+import oflText from '../../../fonts/OFL-IBMPlexSansKR.txt?url';
+import Base from '../../layouts/Base.astro';
+import { langPaths, t, type Lang } from '../../lib/i18n';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const cc = 'https://creativecommons.org/licenses/by/4.0/';
+---
+
+<Base lang={lang} path="/credits/" title={t(lang, 'credits')} tone="paint">
+  {
+    lang === 'ko' ? (
+      <article>
+        <h1 class="road road-xl">출처와 권리</h1>
+        <p>이 사이트의 글, 로고, 게임 화면은 별도 표시가 없으면 모범시민 제작자에게 권리가 있습니다. 보도와 소개에 쓰는 조건은 보도 자료 페이지에 적었습니다.</p>
+        <h2 class="road road-m">화면</h2>
+        <p>게임 화면은 개발 버전에서 찍었습니다. HUD, 실제 건물과 가게의 이름, 일부 표시를 지운 자리는 자동 복원 도구로 메웠고, 해상도를 높이고 밝기와 색을 보정했습니다.</p>
+        <p>첫 페이지의 장면은 게임 화면으로 만든 키 아트입니다. 노면 글자와 하늘색은 게임에 나오지 않습니다.</p>
+        <h2 class="road road-m">지도와 공간 자료</h2>
+        <p>화면 속 분당은 다음 공개 자료를 가공해 만들었습니다. 실제와 다른 곳이 많습니다.</p>
+        <ul>
+          <li>도로, 건물, 역과 출구: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0</li>
+          <li>일부 건물: <a href="https://overturemaps.org/">Overture Maps Foundation</a>, ODbL 1.0. Qian Shi 외(2023), <a href="https://doi.org/10.5281/zenodo.8174931">동아시아 건물 윤곽 자료</a>를 고쳐 씀, <a href={cc}>CC BY 4.0</a></li>
+          <li>행정동 경계: 통계청 <a href="https://sgis.kostat.go.kr">통계지리정보서비스</a>의 공공누리 제1유형 자료를 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>가 가공, <a href={cc}>CC BY 4.0</a></li>
+          <li>지형: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</li>
+          <li>건축물, 버스 정류장, 가로수, 교통신호기: 국토교통부, 산림청, 성남시 공공데이터를 가공</li>
+        </ul>
+        <h2 class="road road-m">3D 자료와 엔진</h2>
+        <ul>
+          <li>일부 재질과 인물: <a href="https://polyhaven.com/">Poly Haven</a>, <a href="http://www.makehumancommunity.org/">MakeHuman</a>, CC0</li>
+          <li>게임 엔진: <a href="https://godotengine.org/license/">Godot Engine</a>, MIT License. © Godot Engine contributors</li>
+        </ul>
+        <h2 class="road road-m">서체</h2>
+        <ul>
+          <li>제목과 로고: 우아한형제들의 도현체를 세로로 늘여 만든 Model Citizen Road, <a href={oflRoad}>SIL Open Font License 1.1</a></li>
+          <li>본문: IBM Plex Sans KR에서 쓰는 글자만 추린 MC Text, © 2017 IBM Corp., <a href={oflText}>SIL Open Font License 1.1</a></li>
+        </ul>
+        <h2 class="road road-m">가상의 이야기입니다</h2>
+        <p>{t(lang, 'footerFiction')}</p>
+      </article>
+    ) : (
+      <article>
+        <h1 class="road road-xl">Credits and rights</h1>
+        <p>Unless noted otherwise, the text, logos and game images on this site belong to the developer of Model Citizen. Terms for press and creators are on the Press page.</p>
+        <h2 class="road road-m">Images</h2>
+        <p>Game images were captured in development builds. The HUD, the names of real buildings and shops, and some markings were removed and filled in with automatic retouching tools. Images were upscaled, and brightness and color were adjusted.</p>
+        <p>The scenes on the home page are key art made from game images. The road lettering and sky colors are not in the game.</p>
+        <h2 class="road road-m">Maps and spatial data</h2>
+        <p>The Bundang in these images was built from the open data below. It differs from the real place in many ways.</p>
+        <ul>
+          <li>Roads, buildings, stations and exits: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0</li>
+          <li>Some buildings: <a href="https://overturemaps.org/">Overture Maps Foundation</a>, ODbL 1.0. Adapted from Qian Shi et al. (2023), <a href="https://doi.org/10.5281/zenodo.8174931">East Asian building footprints</a>, <a href={cc}>CC BY 4.0</a></li>
+          <li>Administrative boundaries: Statistics Korea <a href="https://sgis.kostat.go.kr">SGIS</a> data (KOGL Type 1), processed by <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>, <a href={cc}>CC BY 4.0</a></li>
+          <li>Terrain: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</li>
+          <li>Building records, bus stops, street trees and traffic signals: adapted from public data of the Ministry of Land, Infrastructure and Transport, the Korea Forest Service and the City of Seongnam</li>
+        </ul>
+        <h2 class="road road-m">3D materials and engine</h2>
+        <ul>
+          <li>Some materials and characters: <a href="https://polyhaven.com/">Poly Haven</a> and <a href="http://www.makehumancommunity.org/">MakeHuman</a>, CC0</li>
+          <li>Game engine: <a href="https://godotengine.org/license/">Godot Engine</a>, MIT License. © Godot Engine contributors</li>
+        </ul>
+        <h2 class="road road-m">Typefaces</h2>
+        <ul>
+          <li>Headlines and logo: Model Citizen Road, stretched from Do Hyeon by Woowa Brothers, <a href={oflRoad}>SIL Open Font License 1.1</a></li>
+          <li>Text: MC Text, a subset of IBM Plex Sans KR, © 2017 IBM Corp., <a href={oflText}>SIL Open Font License 1.1</a></li>
+        </ul>
+        <h2 class="road road-m">A work of fiction</h2>
+        <p>{t(lang, 'footerFiction')}</p>
+      </article>
+    )
+  }
+</Base>
+
+<style>
+  article {
+    max-width: calc(58rem + var(--gutter) * 2);
+    padding: clamp(1.5rem, 3vw, 3rem) var(--gutter) var(--section);
+  }
+  h1 {
+    margin-bottom: 1.5rem;
+  }
+  h2 {
+    margin: 2.5rem 0 0.5rem;
+  }
+  li {
+    padding-block: 0.7rem;
+    border-bottom: 2px solid rgb(23 25 26 / 0.2);
+  }
+  ul {
+    margin-top: 1rem;
+    border-top: 6px solid var(--ink);
+  }
+  a {
+    text-underline-offset: 0.25em;
+  }
+</style>

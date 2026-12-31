@@ -1,0 +1,153 @@
+---
+import { t, type Lang } from '../lib/i18n';
+import { media as load } from '../lib/content';
+import Photo from './Photo.astro';
+
+interface Props {
+  before: string;
+  after: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  caption?: string;
+  sizes?: string;
+}
+const lang = Astro.currentLocale as Lang;
+const {
+  before,
+  after,
+  beforeLabel = t(lang, 'compareBefore'),
+  afterLabel = t(lang, 'compareAfter'),
+  caption,
+  sizes = '100vw',
+} = Astro.props;
+const [first, second] = await Promise.all([load(before), load(after)]);
+---
+
+<figure class="compare-figure">
+  <compare-slider class="compare">
+    <Photo media={first} lang={lang} sizes={sizes} />
+    <div class="after"><Photo media={second} lang={lang} sizes={sizes} /></div>
+    <span class="tag tag-before" aria-hidden="true">{beforeLabel}</span>
+    <span class="tag tag-after" aria-hidden="true">{afterLabel}</span>
+    <span class="line" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5v14l-8-7zM15 5v14l8-7z" /></svg></span>
+    <input
+      type="range"
+      min="0"
+      max="100"
+      value="50"
+      step="1"
+      aria-label={`${t(lang, 'compareHandle')}: ${beforeLabel}, ${afterLabel}`}
+    />
+  </compare-slider>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .compare {
+    --at: 50%;
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--asphalt-deep);
+    touch-action: pan-y;
+    cursor: ew-resize;
+  }
+  .compare :global(img) {
+    width: 100%;
+  }
+  .after {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 var(--at));
+  }
+  .after :global(img) {
+    height: 100%;
+    object-fit: cover;
+  }
+  .line {
+    position: absolute;
+    inset-block: 0;
+    left: var(--at);
+    width: 4px;
+    margin-left: -2px;
+    background: var(--jacket);
+    pointer-events: none;
+  }
+  .line svg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3.5rem;
+    max-width: none;
+    padding: 0.8rem;
+    translate: -50% -50%;
+    background: var(--jacket);
+    fill: var(--ink);
+  }
+  .tag {
+    position: absolute;
+    bottom: 1rem;
+    padding: 0.2rem 0.7rem;
+    background: var(--asphalt-deep);
+    color: var(--paint);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    pointer-events: none;
+  }
+  .tag-before {
+    left: 1rem;
+  }
+  .tag-after {
+    right: 1rem;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .compare:has(input:focus-visible) {
+    outline: 3px solid var(--jacket);
+    outline-offset: 3px;
+  }
+</style>
+
+<script>
+  class CompareSlider extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector('input')!;
+      const move = () => this.style.setProperty('--at', `${input.value}%`);
+      input.addEventListener('input', move);
+      // 손가락이나 마우스를 댄 자리로 바로 옮긴다. 기본 슬라이더는 손잡이를 잡아야만 움직이는 기기가 있다.
+      const follow = (event: PointerEvent) => {
+        const box = this.getBoundingClientRect();
+        input.value = String(Math.round(((event.clientX - box.left) / box.width) * 100));
+        move();
+      };
+      // 손가락으로 페이지를 내리는 중에는 움직이지 않는다. 옆으로 밀거나 제자리에서 뗐을 때만 옮긴다.
+      let start: PointerEvent | null = null;
+      let dragging = false;
+      this.addEventListener('pointerdown', (event) => {
+        start = event;
+        dragging = event.pointerType === 'mouse';
+        this.setPointerCapture(event.pointerId);
+        if (dragging) follow(event);
+      });
+      this.addEventListener('pointermove', (event) => {
+        if (!start) return;
+        dragging ||= Math.abs(event.clientX - start.clientX) > 8;
+        if (dragging) follow(event);
+      });
+      this.addEventListener('pointerup', (event) => {
+        if (start) follow(event);
+        start = null;
+        input.focus({ preventScroll: true });
+      });
+      this.addEventListener('pointercancel', () => (start = null));
+    }
+  }
+  customElements.define('compare-slider', CompareSlider);
+</script>

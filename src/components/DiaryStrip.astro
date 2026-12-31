@@ -1,0 +1,109 @@
+---
+import { href, t, type Lang } from '../lib/i18n';
+import { media, slugOf, type Article } from '../lib/content';
+import Photo from './Photo.astro';
+
+/** 글 제목을 크게 늘어놓고, 가리킨 글의 화면을 옆에 띄운다. */
+interface Props {
+  lang: Lang;
+  title: string;
+  items: Article[];
+}
+const { lang, title, items } = Astro.props;
+const rows = await Promise.all(items.map(async (article) => ({ article, photo: await media(article.data.cover.id) })));
+---
+
+<section class="diary paint" aria-labelledby="diary">
+  <h2 id="diary" class="road road-xl">{title}</h2>
+  <ol>
+    {
+      rows.map(({ article, photo }) => (
+        <li>
+          <a href={href(lang, `/news/${slugOf(article)}/`)}>
+            <span class="photo"><Photo media={photo} lang={lang} alt="" sizes="(min-width: 60rem) max(56vw, 170vh), 100vw" /></span>
+            {article.data.number && <b class="road" aria-hidden="true">{article.data.number}</b>}
+            <span class="title road">{article.data.title}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <a class="go" href={href(lang, '/news/')}>{t(lang, 'backToNews')}</a>
+</section>
+
+<style>
+  .diary {
+    position: relative;
+    padding: clamp(3rem, 6vw, 6rem) var(--gutter) clamp(4rem, 7vw, 8rem);
+  }
+  ol {
+    margin-block: clamp(1.5rem, 3vw, 3rem) 2.5rem;
+  }
+  li {
+    border-top: 5px solid var(--ink);
+  }
+  li:last-child {
+    border-bottom: 5px solid var(--ink);
+  }
+  a:not(.go) {
+    display: grid;
+    grid-template-columns: clamp(2.5rem, 5vw, 6rem) minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: clamp(0.9rem, 1.5vw, 1.75rem) clamp(0.7rem, 1.1vw, 1.25rem);
+    text-decoration: none;
+  }
+  .title,
+  b {
+    font-size: clamp(1.7rem, 2.7vw, 3.4rem);
+    font-weight: 400;
+    line-height: var(--lines);
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (min-width: 60rem) and (hover: hover) {
+    ol {
+      width: 38%;
+    }
+    .photo {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 56%;
+      clip-path: inset(0 0 0 100%);
+      transition: clip-path 0.45s cubic-bezier(0.6, 0, 0.2, 1);
+    }
+    /* 목록이 화면보다 길어도 그림은 화면 높이에 맞춰 따라온다. */
+    .photo :global(img) {
+      position: sticky;
+      top: var(--header);
+      max-height: calc(100svh - var(--header));
+    }
+    li:first-child .photo {
+      clip-path: none;
+    }
+    li:is(:hover, :focus-within) .photo {
+      z-index: 1;
+      clip-path: inset(0);
+    }
+    a:not(.go):is(:hover, :focus-visible) .title {
+      color: var(--lane-red);
+    }
+    .go {
+      position: relative;
+      z-index: 2;
+    }
+  }
+  @media (max-width: 59.99rem), (hover: none) {
+    .photo {
+      grid-column: 1 / -1;
+      aspect-ratio: 16 / 9;
+      margin: calc(-1 * clamp(0.9rem, 1.5vw, 1.75rem)) calc(-1 * var(--gutter)) 0.9rem;
+    }
+    li,
+    li:last-child {
+      border: 0;
+    }
+  }
+</style>

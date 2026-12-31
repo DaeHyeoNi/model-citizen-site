@@ -1,0 +1,267 @@
+---
+import { getImage } from 'astro:assets';
+import type { Media } from '../lib/content';
+import { t, type Lang } from '../lib/i18n';
+import Photo from './Photo.astro';
+
+/**
+ * 화면 모음. 목록에서는 비율을 맞춰 자르고, 크게 볼 때는 전체를 보여 준다.
+ * 스크립트가 없으면 링크가 큰 그림을 바로 열고, 있으면 넘겨 볼 수 있는 창이 뜬다.
+ */
+interface Props {
+  items: Media[];
+  lang: Lang;
+}
+const { items, lang } = Astro.props;
+const shots = await Promise.all(
+  items.map(async (item) => {
+    const large = await getImage({ src: item.data.image, format: 'webp', quality: 84 });
+    return { item, large: large.src };
+  }),
+);
+---
+
+<ul class="gallery">
+  {
+    shots.map(({ item, large }, index) => (
+      <li id={item.id}>
+        <a href={large} data-shot={item.id} data-caption={item.data.caption[lang]} data-kind={t(lang, `kind.${item.data.kind}`)}>
+          <Photo media={item} lang={lang} sizes={`(min-width: 40rem) ${index % 8 === 0 ? 66 : 50}vw, 100vw`} />
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<dialog class="viewer" aria-label={t(lang, 'galleryOpen')}>
+  <figure>
+    <img alt="" />
+    <figcaption aria-live="polite"><span data-caption></span> <small data-kind></small></figcaption>
+  </figure>
+  <div class="controls">
+    <button type="button" data-go="-1" aria-label={t(lang, 'galleryPrev')}><kbd>←</kbd></button>
+    <output></output>
+    <button type="button" data-go="1" aria-label={t(lang, 'galleryNext')}><kbd>→</kbd></button>
+    <button type="button" class="shut" data-shut>{t(lang, 'galleryClose')}</button>
+  </div>
+</dialog>
+
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: clamp(0.4rem, 0.7vw, 0.9rem);
+    padding-inline: clamp(0.4rem, 0.7vw, 0.9rem);
+  }
+  /* 여덟 장마다 큰 화면 하나, 옆에 둘, 아래로 둘과 셋. 끝에 남는 장수에 맞춰 마지막 장이 빈자리를 채운다. */
+  .gallery li {
+    grid-column: span 4;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    scroll-margin: 6rem;
+  }
+  .gallery li:nth-child(8n + 1) {
+    grid-column: span 8;
+    grid-row: span 2;
+    aspect-ratio: auto;
+  }
+  .gallery li:nth-child(8n + 4),
+  .gallery li:nth-child(8n + 5) {
+    grid-column: span 6;
+  }
+  .gallery li:last-child:nth-child(8n + 1),
+  .gallery li:last-child:nth-child(8n + 4),
+  .gallery li:last-child:nth-child(8n + 6) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    aspect-ratio: 21 / 9;
+  }
+  .gallery li:last-child:nth-child(8n + 2) {
+    grid-row: span 2;
+    aspect-ratio: auto;
+  }
+  .gallery li:last-child:nth-child(8n + 7) {
+    grid-column: span 8;
+    aspect-ratio: auto;
+  }
+  .gallery a {
+    display: block;
+    height: 100%;
+  }
+  .gallery :global(picture) {
+    display: block;
+    height: 100%;
+  }
+  .gallery :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+  .gallery a:hover :global(img) {
+    transform: scale(1.02);
+  }
+
+  .viewer {
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--asphalt-deep);
+    color: var(--paint);
+    overscroll-behavior: contain;
+  }
+  .viewer[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .viewer figure {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    touch-action: pan-y pinch-zoom;
+  }
+  .viewer img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .viewer figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    align-items: baseline;
+    padding: 1rem var(--gutter) 0;
+    font-weight: 600;
+  }
+  .viewer small {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    color: var(--paint-dim);
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem var(--gutter) max(1rem, env(safe-area-inset-bottom));
+  }
+  .controls button {
+    min-width: 3rem;
+    min-height: 3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .controls kbd {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: auto;
+    border-radius: 0.3rem;
+    background: var(--jacket);
+    color: var(--ink);
+    font: 600 1.25rem/1 var(--text);
+  }
+  .controls output {
+    min-width: 4rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .viewer {
+    --focus: var(--paint);
+  }
+  .controls .shut {
+    margin-left: auto;
+    padding-inline: 1rem 0;
+  }
+  /* 휴대폰에서는 큰 화면 하나와 작은 화면 둘을 번갈아 놓는다. */
+  @media (max-width: 40rem) {
+    .gallery li:nth-child(n) {
+      grid-column: span 6;
+      grid-row: auto;
+      aspect-ratio: 1;
+    }
+    .gallery li:nth-child(3n + 1) {
+      grid-column: 1 / -1;
+      aspect-ratio: 4 / 3;
+    }
+    .gallery li:last-child:nth-child(3n + 2) {
+      grid-column: 1 / -1;
+      aspect-ratio: 16 / 9;
+    }
+  }
+</style>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.viewer')!;
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-shot]')];
+  const image = viewer.querySelector('img')!;
+  let at = 0;
+  /** 사진을 열면서 방문 기록을 하나 쌓았는지. 그래야 뒤로 가기가 사진만 닫는다. */
+  let stacked = false;
+
+  const show = (index: number, stack = false) => {
+    at = (index + links.length) % links.length;
+    const link = links[at]!;
+    image.src = link.href;
+    image.alt = link.querySelector('img')!.alt;
+    viewer.querySelector('[data-caption]')!.textContent = link.dataset.caption!;
+    viewer.querySelector('[data-kind]')!.textContent = link.dataset.kind!;
+    viewer.querySelector('output')!.value = `${at + 1} / ${links.length}`;
+    history[stack ? 'pushState' : 'replaceState'](null, '', `#${link.dataset.shot}`);
+    stacked ||= stack;
+    if (!viewer.open) {
+      viewer.showModal();
+      viewer.querySelector<HTMLElement>('[data-go="1"]')!.focus();
+    }
+    // 다음 장을 미리 받아 둔다.
+    new Image().src = links[(at + 1) % links.length]!.href;
+  };
+
+  links.forEach((link, index) =>
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      show(index, true);
+    }),
+  );
+  viewer.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest('button');
+    if (button?.dataset.go) show(at + Number(button.dataset.go));
+    else if (button) viewer.close();
+  });
+  viewer.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(at - 1);
+    if (event.key === 'ArrowRight') show(at + 1);
+  });
+  viewer.addEventListener('close', () => {
+    if (location.hash) {
+      if (stacked) history.back();
+      else history.replaceState(null, '', location.pathname);
+    }
+    stacked = false;
+    links[at]!.focus();
+  });
+  let from: Touch | null = null;
+  viewer.addEventListener('touchstart', (event) => (from = event.touches.length === 1 ? event.touches[0]! : null), { passive: true });
+  viewer.addEventListener('touchend', (event) => {
+    if (!from || (visualViewport?.scale ?? 1) > 1.05) return;
+    const x = event.changedTouches[0]!.clientX - from.clientX;
+    const y = event.changedTouches[0]!.clientY - from.clientY;
+    if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.5) show(at + (x < 0 ? 1 : -1));
+  });
+
+  const openAsked = () => {
+    const asked = links.findIndex((link) => `#${link.dataset.shot}` === location.hash);
+    if (asked >= 0) show(asked);
+    else if (viewer.open) viewer.close();
+  };
+  addEventListener('hashchange', openAsked);
+  openAsked();
+</script>

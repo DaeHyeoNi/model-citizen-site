@@ -1,0 +1,207 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Compare from '../../../components/Compare.astro';
+import Diagram from '../../../components/Diagram.astro';
+import NewsRow from '../../../components/NewsRow.astro';
+import Note from '../../../components/Note.astro';
+import Photo from '../../../components/Photo.astro';
+import Shot from '../../../components/Shot.astro';
+import Base from '../../../layouts/Base.astro';
+import { articles, media, slugOf, type Article } from '../../../lib/content';
+import { absolute, defaultLang, formatDate, href, langs, t, type Lang } from '../../../lib/i18n';
+
+export const getStaticPaths = (async () => {
+  const perLang = await Promise.all(langs.map(async (lang) => ({ lang, items: await articles(lang) })));
+  return perLang.flatMap(({ lang, items }) =>
+    items.map((article) => ({
+      params: { lang: lang === defaultLang ? undefined : lang, slug: slugOf(article) },
+      props: {
+        lang,
+        article,
+        available: perLang.filter((other) => other.items.some((item) => slugOf(item) === slugOf(article))).map((other) => other.lang),
+      },
+    })),
+  );
+}) satisfies GetStaticPaths;
+interface Props {
+  lang: Lang;
+  article: Article;
+  available: Lang[];
+}
+const { lang, article, available } = Astro.props;
+const { title, description, category, number, published, updated, cover, coverCaption } = article.data;
+const { Content } = await render(article);
+const photo = await media(cover.id);
+const path = `/news/${slugOf(article)}/`;
+const all = await articles(lang);
+const more = all
+  .filter((other) => other.id !== article.id)
+  .sort((a, b) => Number(b.data.category === category) - Number(a.data.category === category))
+  .slice(0, 2);
+const date = published.toISOString().slice(0, 10);
+const schema = {
+  '@type': category === 'devlog' ? 'BlogPosting' : 'NewsArticle',
+  headline: title,
+  description,
+  datePublished: date,
+  dateModified: (updated ?? published).toISOString().slice(0, 10),
+  inLanguage: lang,
+  mainEntityOfPage: absolute(href(lang, path)),
+  about: { '@type': 'VideoGame', name: t(lang, 'siteTitle') },
+};
+---
+
+<Base
+  lang={lang}
+  path={path}
+  title={title}
+  description={description}
+  image={photo.data.image}
+  article={{ published, updated }}
+  available={available}
+  schema={schema}
+  tone="paint"
+>
+  <article>
+    <header>
+      <Photo media={photo} lang={lang} sizes="100vw" eager />
+      <div>
+        <p>
+          <a href={href(lang, `/news/category/${category}/`)}>{t(lang, `category.${category}`)}{number && ` ${number}`}</a>
+          <time datetime={date}>{formatDate(published, lang)}</time>
+          {updated && <span>{t(lang, 'updated')} {formatDate(updated, lang)}</span>}
+        </p>
+        <h1 class="road">{title}</h1>
+      </div>
+    </header>
+    {coverCaption && <p class="caption">{coverCaption}</p>}
+    <div class="prose"><Content components={{ Shot, Compare, Diagram, Note }} /></div>
+  </article>
+
+  <aside class="more" aria-labelledby="more">
+    <div class="wrap">
+      <h2 id="more" class="road road-l">{lang === 'ko' ? '다른 글' : 'More stories'}</h2>
+      <div>{more.map((other) => <NewsRow article={other} lang={lang} level={3} />)}</div>
+      <a class="go quiet" href={href(lang, '/news/')}>{t(lang, 'backToNews')}</a>
+    </div>
+  </aside>
+</Base>
+
+<style>
+  header {
+    position: relative;
+    height: calc(100svh - var(--header));
+    min-height: 24rem;
+    max-height: 62vw;
+    overflow: hidden;
+    color: var(--paint);
+  }
+  header :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+  header :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  header div {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 9rem var(--gutter) 1.25rem;
+    background: linear-gradient(transparent, rgb(17 19 20 / 0.6) 45%, rgb(17 19 20 / 0.86));
+  }
+  header p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+  header a {
+    font-weight: 600;
+    text-underline-offset: 0.3em;
+    text-decoration-thickness: 2px;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 7vw, 9.5rem);
+    line-height: var(--lines);
+  }
+  .caption {
+    padding: 0.8rem var(--gutter) 0;
+    color: var(--ink-dim);
+    font-size: 1rem;
+  }
+
+  /* 글은 읽기 좋은 폭으로, 화면은 양 끝까지 */
+  .prose {
+    display: grid;
+    grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, 40rem) minmax(var(--gutter), 1fr);
+    padding-block: clamp(2.5rem, 5vw, 5rem) var(--section);
+    font-size: clamp(1.125rem, 1.3vw, 1.375rem);
+    line-height: 1.9;
+  }
+  :global(:lang(en)) .prose {
+    line-height: 1.7;
+  }
+  .prose > :global(*) {
+    grid-column: 2;
+  }
+  .prose > :global(* + *) {
+    margin-top: 1.3em;
+  }
+  .prose :global(h2) {
+    margin-top: 1.9em;
+    margin-bottom: 0.1em;
+    font: 400 clamp(2rem, 3vw, 2.9rem) / 1.4 var(--road);
+    text-wrap: balance;
+    scroll-margin-top: 1rem;
+  }
+  :global(:lang(en)) .prose :global(h2) {
+    text-transform: uppercase;
+    line-height: var(--lines);
+  }
+  .prose :global(a) {
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 2px;
+  }
+  .prose :global(blockquote) {
+    padding-left: 1.5rem;
+    border-left: 8px solid var(--jacket);
+    font-weight: 600;
+    font-size: 1.25rem;
+  }
+  .prose > :global(figure) {
+    grid-column: 1 / -1;
+    margin-block: 2.75rem 1.75rem;
+  }
+  .prose :global(figure img) {
+    width: 100%;
+    max-height: calc(100svh - var(--header));
+    object-fit: cover;
+  }
+  .prose :global(figcaption) {
+    padding: 0.8rem var(--gutter) 0;
+    color: var(--ink-dim);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .prose :global(.note) {
+    margin-top: 2.5em;
+    padding: 1.1rem 1.4rem;
+    background: #dfe1da;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .more {
+    background: var(--asphalt);
+    color: var(--paint);
+    padding-block: var(--section);
+  }
+  .more .wrap > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 2.5rem clamp(2rem, 4vw, 4rem);
+    margin-block: 2rem 3rem;
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+import type { Lang } from '../lib/i18n';
+import { media as load } from '../lib/content';
+import Photo from './Photo.astro';
+
+/** 글 안에 넣는 화면 한 장 */
+interface Props {
+  id: string;
+  caption?: string;
+}
+const { id, caption } = Astro.props;
+const lang = Astro.currentLocale as Lang;
+const entry = await load(id);
+---
+
+<figure class="shot">
+  <Photo media={entry} lang={lang} sizes="100vw" />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

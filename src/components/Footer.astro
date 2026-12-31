@@ -1,0 +1,84 @@
+---
+import { href, t, type Lang } from '../lib/i18n';
+import { phaseView } from '../lib/content';
+import { channelNames, storeNames, type Channel, type Store } from '../lib/phase';
+import { site } from '../lib/site';
+import Wordmark from './Wordmark.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { workInProgress } = await phaseView(lang);
+const links = [
+  ...Object.entries(site.stores).map(([id, url]) => ({ name: storeNames[id as Store], url })),
+  ...Object.entries(site.channels).map(([id, url]) => ({ name: channelNames[id as Channel], url })),
+];
+---
+
+<footer>
+  <div class="wrap inner">
+    <a class="mark" href={href(lang)} aria-label={t(lang, 'home')}><Wordmark lang={lang} /></a>
+    <ul class="links">
+      {links.map(({ name, url }) => <li><a href={url} rel="noopener">{name}</a></li>)}
+      <li><a href={href(lang, '/press/')}>{t(lang, 'menu.press')}</a></li>
+      <li><a href={href(lang, '/credits/')}>{t(lang, 'credits')}</a></li>
+      <li><a href={href(lang, '/rss.xml')}>RSS</a></li>
+    </ul>
+    <div class="fine">
+      {workInProgress && <p>{t(lang, 'wipScreens')}</p>}
+      <p>{t(lang, 'footerFiction')}</p>
+      <p>{lang === 'ko' ? '지도 데이터' : 'Map data'} © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--asphalt-deep);
+    color: var(--paint);
+  }
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1fr) minmax(0, 2.2fr);
+    gap: 2.5rem clamp(2rem, 6vw, 7rem);
+    padding-block: clamp(3rem, 6vw, 5.5rem);
+  }
+  .mark {
+    max-width: 15rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 0.25rem 2rem;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    text-underline-offset: 0.35em;
+    text-decoration-thickness: 2px;
+  }
+  .fine {
+    grid-column: 2;
+    display: grid;
+    gap: 0.6rem;
+    max-width: 62rem;
+    color: var(--paint-dim);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+  @media (max-width: 48rem) {
+    .inner {
+      grid-template-columns: 1fr;
+    }
+    .mark {
+      max-width: 10rem;
+    }
+    .fine {
+      grid-column: 1;
+    }
+  }
+</style>

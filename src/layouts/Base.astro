@@ -1,0 +1,114 @@
+---
+import { getImage } from 'astro:assets';
+import shareEn from '../assets/brand/share-en.jpg';
+import shareKo from '../assets/brand/share-ko.jpg';
+import road from '../assets/fonts/road.woff2?url';
+import text from '../assets/fonts/text-400.woff2?url';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { siteDescription } from '../lib/content';
+import { absolute, asset, href, langs, locales, t, type Lang } from '../lib/i18n';
+import { site } from '../lib/site';
+import '../styles/global.css';
+
+interface Props {
+  lang: Lang;
+  /** 언어를 뺀 경로. 예: /news/ */
+  path: string;
+  title?: string;
+  description?: string;
+  image?: ImageMetadata;
+  article?: { published: Date; updated?: Date };
+  /** 이 페이지가 있는 언어 */
+  available?: readonly Lang[];
+  schema?: Record<string, unknown>;
+  tone?: 'asphalt' | 'paint';
+  home?: boolean;
+  index?: boolean;
+}
+const {
+  lang,
+  path,
+  title,
+  description = await siteDescription(lang),
+  image,
+  article,
+  available = langs,
+  schema,
+  tone = 'asphalt',
+  home = false,
+  index = true,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${t(lang, 'siteTitle')}` : t(lang, 'siteTitle');
+const url = absolute(href(lang, path));
+const card = await getImage({ src: image ?? { ko: shareKo, en: shareEn }[lang], width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 });
+const cardUrl = absolute(card.src);
+const other = langs.find((candidate) => candidate !== lang)!;
+const otherHref = !index ? href(other) : available.includes(other) ? href(other, path) : href(other, '/news/');
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {(!site.indexable || !index) && <meta name="robots" content="noindex, nofollow" />}
+    {index && <link rel="canonical" href={url} />}
+    {index && available.map((code) => <link rel="alternate" hreflang={code} href={absolute(href(code, path))} />)}
+    {index && available.includes('ko') && <link rel="alternate" hreflang="x-default" href={absolute(href('ko', path))} />}
+    <link rel="alternate" type="application/rss+xml" title={t(lang, 'siteTitle')} href={href(lang, '/rss.xml')} />
+
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:site_name" content={t(lang, 'siteTitle')} />
+    <meta property="og:title" content={title ?? t(lang, 'siteTitle')} />
+    <meta property="og:description" content={description} />
+    {index && <meta property="og:url" content={url} />}
+    <meta property="og:locale" content={locales[lang]} />
+    <meta property="og:image" content={cardUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {article && <meta property="article:published_time" content={article.published.toISOString()} />}
+    {article?.updated && <meta property="article:modified_time" content={article.updated.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#eba51b" />
+    <meta name="color-scheme" content="only light" />
+
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={asset('/favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={asset('/apple-touch-icon.png')} />
+    <link rel="preload" href={road} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={text} as="font" type="font/woff2" crossorigin />
+    {home && <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('play');</script>}
+    <slot name="head" />
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...schema, ...(schema.image === undefined && { image: cardUrl }) }).replaceAll('<', '\\u003c')} />}
+  </head>
+  <body class={tone}>
+    <a class="skip" href="#main">{t(lang, 'skip')}</a>
+    <Header lang={lang} path={path} other={other} otherHref={otherHref} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer lang={lang} />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    z-index: 100;
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--jacket);
+    color: var(--ink);
+    font-weight: 600;
+    transform: translateY(-200%);
+  }
+  .skip:focus {
+    transform: none;
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

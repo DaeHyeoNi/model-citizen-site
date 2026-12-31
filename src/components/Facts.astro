@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import { byOrder, phaseView } from '../lib/content';
+import { t, type Lang } from '../lib/i18n';
+import { site } from '../lib/site';
+
+/** 기본 정보 표. 정해지지 않은 항목은 '미정'으로 적는다. */
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const labels = {
+  ko: { title: '제목', platform: '플랫폼', release: '출시일', rating: '이용 등급', developer: '개발' },
+  en: { title: 'Title', platform: 'Platform', release: 'Release date', rating: 'Rating', developer: 'Developer' },
+}[lang];
+const { release, developer } = site;
+const { releaseDate } = await phaseView(lang);
+const rows = [
+  { label: labels.title, value: t(lang, 'siteTitle') },
+  ...(developer ? [{ label: labels.developer, value: developer[lang] }] : []),
+  ...(await getCollection('facts')).sort(byOrder).map(({ data }) => ({ label: data.label[lang], value: data.value[lang] })),
+  { label: labels.platform, value: release.platforms.join(', ') },
+  { label: labels.release, value: releaseDate?.[lang] ?? t(lang, 'tbd') },
+  ...(release.ageRating ? [{ label: labels.rating, value: release.ageRating }] : []),
+];
+---
+
+<dl>
+  {rows.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+</dl>
+
+<style>
+  div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1.5rem;
+    padding-block: 0.85rem;
+    border-bottom: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+  }
+  div:first-child {
+    border-top: 6px solid currentColor;
+  }
+  dt {
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+import { media } from '../lib/content';
+import type { Lang } from '../lib/i18n';
+import type { SiteConfig } from '../lib/phase';
+import Photo from './Photo.astro';
+
+/** 누르기 전에는 표지만 보여 주고, 누르면 YouTube 재생기를 불러온다. */
+interface Props {
+  trailer: NonNullable<SiteConfig['trailer']>;
+  lang: Lang;
+}
+const { trailer, lang } = Astro.props;
+const poster = await media(trailer.poster);
+---
+
+<a class="trailer" id="trailer" href={`https://www.youtube.com/watch?v=${trailer.youtube}`} data-youtube={trailer.youtube} rel="noopener">
+  <Photo media={poster} lang={lang} alt="" sizes="100vw" />
+  <span class="road road-l">{trailer.title[lang]}</span>
+</a>
+
+<style>
+  .trailer {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    text-decoration: none;
+  }
+  .trailer :global(img),
+  .trailer :global(iframe) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+  }
+  .trailer span {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 6rem var(--gutter) 1.5rem;
+    background: linear-gradient(transparent, var(--asphalt-deep));
+  }
+  .trailer span::before {
+    content: '▶ ';
+    color: var(--jacket);
+  }
+</style>
+
+<script>
+  document.querySelector<HTMLAnchorElement>('[data-youtube]')?.addEventListener('click', (event) => {
+    const link = event.currentTarget as HTMLAnchorElement;
+    event.preventDefault();
+    const frame = document.createElement('iframe');
+    frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtube}?autoplay=1`;
+    frame.title = link.textContent!.trim();
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    const box = document.createElement('div');
+    box.className = link.className;
+    box.id = link.id;
+    for (const [name, value] of Object.entries(link.dataset)) if (name.startsWith('astroCid')) box.dataset[name] = value;
+    box.append(frame);
+    link.replaceWith(box);
+    frame.focus();
+  });
+</script>

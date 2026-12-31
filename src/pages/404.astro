@@ -1,0 +1,59 @@
+---
+import Photo from '../components/Photo.astro';
+import Base from '../layouts/Base.astro';
+import { media } from '../lib/content';
+import { href } from '../lib/i18n';
+
+// GitHub Pages는 언어와 상관없이 이 파일 하나를 내보낸다.
+const photo = await media('crossing-night');
+---
+
+<Base lang="ko" path="/404/" title="페이지를 찾을 수 없습니다" index={false}>
+  <div class="closed">
+    <Photo media={photo} lang="ko" alt="" sizes="100vw" eager />
+    <div class="wrap">
+      <h1 class="road road-xl">막다른 길</h1>
+      <p>페이지를 찾을 수 없습니다. <span lang="en">Page not found.</span></p>
+      <p class="ways">
+        <a class="go" href={href('ko')}>모범시민 홈</a>
+        <a class="go quiet" href={href('en')} lang="en">Model Citizen home</a>
+      </p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .closed {
+    position: relative;
+    display: flex;
+    align-items: end;
+    min-height: calc(100svh - var(--header));
+  }
+  .closed :global(picture),
+  .closed::after {
+    position: absolute;
+    inset: 0;
+  }
+  .closed::after {
+    content: '';
+    background: linear-gradient(rgb(17 19 20 / 0.3), rgb(17 19 20 / 0.88));
+  }
+  .closed :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding-block: 8rem clamp(3rem, 6vw, 6rem);
+  }
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-top: 2rem;
+  }
+</style>

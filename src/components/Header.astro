@@ -1,0 +1,197 @@
+---
+import { href, t, type Lang } from '../lib/i18n';
+import { phaseView } from '../lib/content';
+import { site } from '../lib/site';
+import type { MenuId } from '../lib/phase';
+import Wordmark from './Wordmark.astro';
+
+interface Props {
+  lang: Lang;
+  path: string;
+  other: Lang;
+  otherHref: string;
+}
+const { lang, path, other, otherHref } = Astro.props;
+const { menu } = await phaseView(lang);
+const paths: Record<MenuId, string> = {
+  devlog: '/news/category/devlog/',
+  about: '/about/',
+  world: '/world/',
+  media: '/media/',
+  news: '/news/',
+  press: '/press/',
+  support: '',
+};
+const items = menu.map((id) => ({
+  id,
+  label: t(lang, `menu.${id}`),
+  href: id === 'support' ? site.support.url! : href(lang, paths[id]),
+  current: path === paths[id],
+}));
+const names: Record<Lang, string> = { ko: '한국어', en: 'English' };
+---
+
+<header>
+  <a class="brand" href={href(lang)} aria-label={t(lang, 'home')}><Wordmark lang={lang} /></a>
+  <nav class="bar" aria-label={t(lang, 'mainMenu')}>
+    <ul>
+      {items.map((item) => <li><a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a></li>)}
+    </ul>
+  </nav>
+  <a class="lang" href={otherHref} hreflang={other} lang={other}>{names[other]}</a>
+  <button class="open" type="button" aria-haspopup="dialog" command="show-modal" commandfor="menu">{t(lang, 'menuOpen')}</button>
+</header>
+
+<dialog id="menu" class="sheet" aria-label={t(lang, 'mainMenu')}>
+  <form method="dialog"><button class="close">{t(lang, 'menuClose')}</button></form>
+  <nav aria-label={t(lang, 'mainMenu')}>
+    <ul>
+      {
+        items.map((item) => (
+          <li>
+            <a class="road" href={item.href} aria-current={item.current ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <a class="lang" href={otherHref} hreflang={other} lang={other}>{names[other]}</a>
+</dialog>
+
+<style>
+  /* 히어로 하늘과 같은 겨자색이라 첫 화면에서는 하늘과 이어진다. */
+  header {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    height: var(--header);
+    padding-inline: var(--gutter);
+    background: var(--jacket);
+    color: var(--ink);
+    --focus: var(--ink);
+  }
+  .brand {
+    flex: none;
+    margin-right: auto;
+  }
+  .brand :global(.wordmark svg) {
+    width: auto;
+    height: clamp(1.9rem, 2.1vw, 2.6rem);
+  }
+  .bar ul {
+    display: flex;
+    gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  }
+  .bar a,
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .bar a:hover,
+  .lang:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.4em;
+  }
+  .bar a[aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--brake);
+    text-decoration-thickness: 4px;
+    text-underline-offset: 0.4em;
+  }
+  .open,
+  .close {
+    display: none;
+    min-width: 3.5rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sheet {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: calc(var(--header) + 1rem) var(--gutter) 2rem;
+    border: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--jacket);
+    color: var(--ink);
+    --focus: var(--ink);
+  }
+  .sheet .close {
+    position: fixed;
+    z-index: 1;
+    top: calc((var(--header) - 2.75rem) / 2);
+    right: var(--gutter);
+    background: var(--jacket);
+    text-align: right;
+  }
+  .sheet li {
+    border-bottom: 3px solid var(--ink);
+  }
+  .sheet .road {
+    display: flex;
+    align-items: center;
+    min-height: 4.25rem;
+    padding-top: 0.35rem;
+    font-size: 2.6rem;
+    text-decoration: none;
+  }
+  .sheet .lang {
+    margin-top: 1.5rem;
+    min-height: 3rem;
+  }
+  /* 휴대폰을 눕혔을 때 */
+  @media (max-height: 30rem) {
+    .sheet ul {
+      columns: 2;
+      column-gap: var(--gutter);
+    }
+    .sheet li {
+      break-inside: avoid;
+    }
+    .sheet .road {
+      min-height: 3.5rem;
+      font-size: 2rem;
+    }
+  }
+  @media (max-width: 56rem) {
+    .bar,
+    header .lang {
+      display: none;
+    }
+    .open,
+    .close {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  const sheet = document.querySelector<HTMLDialogElement>('#menu')!;
+  // command 속성을 모르는 브라우저에서도 열리게 한다.
+  document.querySelector('[commandfor="menu"]')!.addEventListener('click', () => {
+    if (!sheet.open) sheet.showModal();
+  });
+  // 메뉴를 연 채 화면을 돌리거나 넓혀 메뉴 단추가 사라지면 함께 닫는다.
+  matchMedia('(min-width: 56.01rem)').addEventListener('change', (event) => {
+    if (event.matches) sheet.close();
+  });
+</script>

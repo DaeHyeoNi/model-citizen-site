@@ -1,0 +1,155 @@
+---
+import { getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Compare from '../../components/Compare.astro';
+import Gallery from '../../components/Gallery.astro';
+import Photo from '../../components/Photo.astro';
+import Trailer from '../../components/Trailer.astro';
+import Base from '../../layouts/Base.astro';
+import { byOrder, gallery, media } from '../../lib/content';
+import { langPaths, t, type Lang } from '../../lib/i18n';
+import { site } from '../../lib/site';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const text = {
+  ko: {
+    title: '미디어',
+    description: '모범시민의 스크린샷과 월페이퍼.',
+    compare: '비교',
+    wallpapers: '월페이퍼',
+    desktop: '데스크톱',
+    phone: '휴대폰',
+  },
+  en: {
+    title: 'Media',
+    description: 'Work-in-progress screenshots from Model Citizen: Bundang by day and night, build comparisons, and wallpapers for desktop and phone.',
+    compare: 'Same spot',
+    wallpapers: 'Wallpapers',
+    desktop: 'Desktop',
+    phone: 'Phone',
+  },
+}[lang];
+const labels = {
+  change: [t(lang, 'compareBefore'), t(lang, 'compareAfter')],
+  time: [t(lang, 'compareDay'), t(lang, 'compareNight')],
+} as const;
+const shots = await gallery();
+const compares = (await getCollection('compares')).sort(byOrder);
+const wallpapers = await Promise.all(
+  (await getCollection('wallpapers')).sort(byOrder).map(async ({ data }) => {
+    const entry = await media(data.media.id);
+    const desktop = await getImage({ src: entry.data.image, format: 'jpg', quality: 92 });
+    const phone = await getImage({ src: data.phone, format: 'jpg', quality: 92 });
+    const phoneEntry = { ...entry, data: { ...entry.data, image: data.phone } };
+    return { entry, desktop, phone, phoneEntry, size: (image: ImageMetadata) => `${image.width}×${image.height}` };
+  }),
+);
+---
+
+<Base lang={lang} path="/media/" title={text.title} description={text.description} image={shots[4]?.data.image}>
+  <h1 class="visually-hidden">{text.title}</h1>
+
+  {site.trailer && <Trailer trailer={site.trailer} lang={lang} />}
+  <Gallery items={shots} lang={lang} />
+
+  <section class="compares" aria-labelledby="compare">
+    <h2 id="compare" class="wrap road road-xl">{text.compare}</h2>
+    {
+      compares.map(({ data }) => (
+        <article>
+          <h3 class="road">{data.title[lang]}</h3>
+          <Compare
+            before={data.before.id}
+            after={data.after.id}
+            beforeLabel={labels[data.labels][0]}
+            afterLabel={labels[data.labels][1]}
+            sizes="100vw"
+          />
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="wallpapers wrap" aria-labelledby="wallpapers">
+    <h2 id="wallpapers" class="road road-xl">{text.wallpapers}</h2>
+    <ul>
+      {
+        wallpapers.map(({ entry, desktop, phone, phoneEntry, size }) => (
+          <li>
+            <a href={desktop.src} download={`model-citizen-${entry.id}-desktop.jpg`} aria-label={`${entry.data.caption[lang]}, ${text.desktop} ${size(entry.data.image)}`}>
+              <Photo media={entry} lang={lang} sizes="(min-width: 60rem) 62vw, 70vw" />
+              <span>{text.desktop} <small>{size(entry.data.image)}</small></span>
+            </a>
+            <a href={phone.src} download={`model-citizen-${entry.id}-phone.jpg`} aria-label={`${entry.data.caption[lang]}, ${text.phone} ${size(phoneEntry.data.image)}`}>
+              <Photo media={phoneEntry} lang={lang} alt="" sizes="(min-width: 40rem) 20vw, 40vw" />
+              <span>{text.phone} <small>{size(phoneEntry.data.image)}</small></span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .compares {
+    padding-top: clamp(3rem, 7vw, 8rem);
+  }
+  .compares article {
+    position: relative;
+    margin-top: clamp(0.4rem, 0.7vw, 0.9rem);
+  }
+  .compares h3 {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    padding: 0.16em var(--gutter) 0.2em;
+    background: var(--jacket);
+    color: var(--ink);
+    font-size: clamp(1.5rem, 3vw, 3.5rem);
+    line-height: 1.24;
+    pointer-events: none;
+  }
+  .wallpapers {
+    padding-block: var(--section);
+  }
+  .wallpapers ul {
+    display: grid;
+    gap: clamp(2rem, 4vw, 4rem);
+    margin-top: clamp(1.5rem, 3vw, 3rem);
+  }
+  /* 두 그림의 비율(16:9, 9:19.5)대로 나누면 높이가 같아진다. */
+  .wallpapers li {
+    display: grid;
+    grid-template-columns: 1.7778fr 0.4615fr;
+    gap: clamp(0.75rem, 1.5vw, 1.75rem);
+  }
+  .wallpapers a {
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .wallpapers a span {
+    display: block;
+    padding-top: 0.6rem;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+  .wallpapers small {
+    display: inline-block;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+  .wallpapers :global(img) {
+    width: 100%;
+  }
+  @media (max-width: 40rem) {
+    .wallpapers li {
+      grid-template-columns: 3fr 2fr;
+      align-items: end;
+    }
+  }
+</style>

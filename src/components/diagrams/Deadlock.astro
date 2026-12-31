@@ -1,0 +1,59 @@
+---
+import type { Lang } from '../../lib/i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const label = {
+  ko: '교차로를 위에서 본 그림. 차 세 대가 서로 앞차를 기다리며 멈춰 있다.',
+  en: 'An intersection seen from above. Three cars are stopped, each waiting for another.',
+}[lang];
+const stripes = Array.from({ length: 9 }, (_, i) => i);
+const cars = [
+  { x: 336, y: 330, turn: 0 },
+  { x: 398, y: 176, turn: 115 },
+  { x: 500, y: 300, turn: -70 },
+];
+---
+
+<svg viewBox="0 0 800 520" role="img" aria-label={label}>
+  <rect width="800" height="520" fill="#4c5154"></rect>
+  <path d="M0 140H260V0H540V140H800V380H540V520H260V380H0Z" fill="#26292b"></path>
+  <g fill="#f0f1ec">
+    {stripes.map((i) => <rect x={272 + i * 29} y="100" width="16" height="34" />)}
+    {stripes.map((i) => <rect x={272 + i * 29} y="386" width="16" height="34" />)}
+    {stripes.slice(0, 8).map((i) => <rect x="220" y={151 + i * 28.5} width="34" height="16" />)}
+    {stripes.slice(0, 8).map((i) => <rect x="546" y={151 + i * 28.5} width="34" height="16" />)}
+  </g>
+  <g stroke="#eba51b" stroke-width="5" fill="none">
+    <path d="M400 0V92M400 428V520M0 260H212M588 260H800"></path>
+  </g>
+  <g stroke="#f0f1ec" stroke-width="4" stroke-dasharray="22 20" opacity=".7">
+    <path d="M330 0V92M470 0V92M330 428V520M470 428V520M0 200H212M0 320H212M588 200H800M588 320H800"></path>
+  </g>
+  {
+    cars.map((car) => (
+      <g transform={`translate(${car.x} ${car.y}) rotate(${car.turn})`}>
+        <rect x="-27" y="-54" width="54" height="108" rx="13" fill="#f0f1ec" />
+        <path d="M-20 -22Q0 -32 20 -22L17 -4H-17ZM-17 26H17L20 40Q0 46 -20 40Z" fill="#26292b" />
+        <path d="M-24 50h14M10 50h14" stroke="#e8321f" stroke-width="7" />
+      </g>
+    ))
+  }
+  <g fill="none" stroke="#eba51b" stroke-width="7" stroke-linecap="butt" marker-end="url(#wait)">
+    <path d="M318 262Q312 214 340 188"></path>
+    <path d="M462 172Q506 182 514 228"></path>
+    <path d="M462 356Q424 392 388 372"></path>
+  </g>
+  <defs>
+    <marker id="wait" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#eba51b"></path>
+    </marker>
+  </defs>
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+  }
+</style>

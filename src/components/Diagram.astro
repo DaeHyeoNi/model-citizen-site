@@ -1,0 +1,28 @@
+---
+import type { Lang } from '../lib/i18n';
+import Deadlock from './diagrams/Deadlock.astro';
+import LastSeen from './diagrams/LastSeen.astro';
+
+const drawings = { deadlock: Deadlock, 'last-seen': LastSeen };
+
+interface Props {
+  name: keyof typeof drawings;
+  caption: string;
+}
+const { name, caption } = Astro.props;
+const Drawing = drawings[name];
+if (!Drawing) throw new Error(`없는 그림입니다: ${name}`);
+---
+
+<figure class="diagram">
+  <div class="board"><Drawing lang={Astro.currentLocale as Lang} /></div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .board {
+    background: var(--asphalt);
+    color: var(--paint);
+    overflow: hidden;
+  }
+</style>
