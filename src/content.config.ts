@@ -113,7 +113,7 @@ const compares = defineCollection({
 
 const wallpapers = defineCollection({
   loader: page('wallpapers'),
-  schema: ({ image }) => z.object({ order: z.number(), media: reference('media'), phone: image() }),
+  schema: z.object({ order: z.number(), media: reference('media') }),
 });
 
 export const collections = { media, scenes, news, verbs, places, facts, compares, wallpapers };

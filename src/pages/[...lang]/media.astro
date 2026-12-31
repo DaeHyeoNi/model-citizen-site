@@ -19,15 +19,13 @@ const text = {
     compare: '낮과 밤',
     wallpapers: '월페이퍼',
     desktop: '데스크톱',
-    phone: '휴대폰',
   },
   en: {
     title: 'Media',
-    description: 'Work-in-progress screenshots from Model Citizen: Bundang by day and night, and wallpapers for desktop and phone.',
+    description: 'Work-in-progress screenshots from Model Citizen: Bundang by day and night, and desktop wallpapers.',
     compare: 'Day and night',
     wallpapers: 'Wallpapers',
     desktop: 'Desktop',
-    phone: 'Phone',
   },
 }[lang];
 const shots = await gallery();
@@ -36,9 +34,7 @@ const wallpapers = await Promise.all(
   (await getCollection('wallpapers')).sort(byOrder).map(async ({ data }) => {
     const entry = await media(data.media.id);
     const desktop = await getImage({ src: entry.data.image, format: 'jpg', quality: 92 });
-    const phone = await getImage({ src: data.phone, format: 'jpg', quality: 92 });
-    const phoneEntry = { ...entry, data: { ...entry.data, image: data.phone } };
-    return { entry, desktop, phone, phoneEntry, size: (image: ImageMetadata) => `${image.width}×${image.height}` };
+    return { entry, desktop, size: `${entry.data.image.width}×${entry.data.image.height}` };
   }),
 );
 ---
@@ -71,15 +67,11 @@ const wallpapers = await Promise.all(
     <h2 id="wallpapers" class="road road-xl">{text.wallpapers}</h2>
     <ul>
       {
-        wallpapers.map(({ entry, desktop, phone, phoneEntry, size }) => (
+        wallpapers.map(({ entry, desktop, size }, i) => (
           <li>
-            <a href={desktop.src} download={`model-citizen-${entry.id}-desktop.jpg`} aria-label={`${entry.data.caption[lang]}, ${text.desktop} ${size(entry.data.image)}`}>
-              <Photo media={entry} lang={lang} sizes="(min-width: 60rem) 62vw, 70vw" />
-              <span>{text.desktop} <small>{size(entry.data.image)}</small></span>
-            </a>
-            <a href={phone.src} download={`model-citizen-${entry.id}-phone.jpg`} aria-label={`${entry.data.caption[lang]}, ${text.phone} ${size(phoneEntry.data.image)}`}>
-              <Photo media={phoneEntry} lang={lang} alt="" sizes="(min-width: 40rem) 20vw, 40vw" />
-              <span>{text.phone} <small>{size(phoneEntry.data.image)}</small></span>
+            <a href={desktop.src} download={`model-citizen-${entry.id}-desktop.jpg`} aria-label={`${entry.data.caption[lang]}, ${text.desktop} ${size}`}>
+              <Photo media={entry} lang={lang} sizes={i === 0 ? '100vw' : '(min-width: 40rem) 50vw, 100vw'} />
+              <span>{text.desktop} <small>{size}</small></span>
             </a>
           </li>
         ))
@@ -113,14 +105,12 @@ const wallpapers = await Promise.all(
   }
   .wallpapers ul {
     display: grid;
-    gap: clamp(2rem, 4vw, 4rem);
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1.5rem, 3vw, 3rem) clamp(0.75rem, 1.5vw, 1.75rem);
     margin-top: clamp(1.5rem, 3vw, 3rem);
   }
-  /* 두 그림의 비율(16:9, 9:19.5)대로 나누면 높이가 같아진다. */
-  .wallpapers li {
-    display: grid;
-    grid-template-columns: 1.7778fr 0.4615fr;
-    gap: clamp(0.75rem, 1.5vw, 1.75rem);
+  .wallpapers li:first-child {
+    grid-column: 1 / -1;
   }
   .wallpapers a {
     text-decoration: none;
@@ -143,9 +133,8 @@ const wallpapers = await Promise.all(
     width: 100%;
   }
   @media (max-width: 40rem) {
-    .wallpapers li {
-      grid-template-columns: 3fr 2fr;
-      align-items: end;
+    .wallpapers ul {
+      grid-template-columns: 1fr;
     }
   }
 </style>
