@@ -89,7 +89,7 @@ const posts = {
   'import나 export': ["import fs from 'node:fs'", 'export const a = 1'],
   '중괄호 안의 실행 코드': ['글 {process.env.HOME} 글', '{1 + 1}', '<Note>글 {1}</Note>', '- 목록 {1}'],
   '글자가 아닌 속성': ['<Shot id={1} />', '<Shot {...a} />', '<Note set:html="글" />', '<Note client:load="" />'],
-  'Shot, Compare, Diagram, Note 밖의 태그': ['<script>1</script>', '<iframe src="https://example.com" />', '글 <b>글</b>', '<>글</>', '<Note.Item />'],
+  'Shot, Compare, Timelapse, Diagram, Note 밖의 태그': ['<script>1</script>', '<iframe src="https://example.com" />', '글 <b>글</b>', '<>글</>', '<Note.Item />'],
   '<Shot>으로 넣지 않은 이미지': ['![글](https://example.com/a.png)', '![글](a.png)'],
   '허용하지 않는 링크': ['[글](javascript:alert)', '[글][가]\n\n[가]: data:text/html,1'],
   layout: ['---\nlayout: ./a.astro\n---\n글', '\n+++\nlayout = "a"\n+++\n글'],

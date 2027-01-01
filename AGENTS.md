@@ -69,11 +69,12 @@
 |---|---|
 | 글 | `src/content/news/{ko,en}/<slug>.mdx`. 두 언어의 파일 이름을 같게 한다. 한쪽만 있으면 그 언어에만 나온다. |
 | 화면 | `src/assets/media/<id>.jpg`와 `src/content/media/<id>.yaml`. `gallery`를 적으면 미디어 페이지에, `press: true`면 보도 자료에 나온다. |
+| 시간이 흐르는 영상 | `src/assets/video/<id>.mp4`와 좁은 화면용 `<id>-small.mp4`, `src/content/timelapses/<id>.yaml`. 포스터는 화면 자료의 id로 적는다. |
 | 홈의 장면 | `src/assets/scenes/`의 그림과 `src/content/scenes/<id>.yaml`. `order` 순서로 나온다. |
 | 게임 소개의 동사, 장소, 기본 정보, 낮과 밤 비교, 월페이퍼 | `src/content/pages/*.yaml` |
 | 메뉴와 단추의 문구 | `src/i18n/ui.ts` |
 
-글 안에서는 `<Shot id>`, `<Compare before after>`, `<Diagram name>`, `<Note>`를 쓴다. 기존 글을 보기로 삼는다.
+글 안에서는 `<Shot id>`, `<Compare before after>`, `<Timelapse id>`, `<Diagram name>`, `<Note>`를 쓴다. 기존 글을 보기로 삼는다.
 
 장면은 층으로 나눠 넣는다. 배경(`plate`), 언어별 노면 글자(`ink`, 배경이 비치는 webp), 주인공(`actor`), 스크롤하면 바뀌는 두 번째 그림(`then`)이고 가로와 세로를 따로 둔다. `vanish`는 소실점, `focus`는 잘라 쓸 때의 기준, `keep`은 글자가 끝나는 높이다. 모두 그림에 대한 백분율로 적는다.
 
@@ -86,7 +87,9 @@
 
 미디어 페이지의 비교는 같은 자리의 낮과 밤만 싣는다. 예전 개발 화면은 지금의 게임으로 보일 수 있어 싣지 않는다.
 
-영상은 저장소에 두지 않는다. YouTube에 올리고 `site.config.ts`의 `trailer`에 id를 적는다.
+저장소에는 글에 넣는 짧은 무음 영상만 둔다. 한 파일은 8MB를 넘지 않는 H.264 mp4이고, 소리와 촬영·편집 정보를 뺀다. `npm run leak`이 크기와 형식, 남은 정보를 검사한다. 화면 모서리의 게임 속 시각은 `clock`에 적은 시간표를 따른다. 시간표는 `[영상의 초, 시각]`을 `[[0, 17], [2, 18.5], [6, 20]]`처럼 둘 이상 적은 것이고 사이는 직선으로 잇는다. 시각은 첫날 0시부터 센 시간이라 24를 넘을 수 있다. 첫 초는 0이고 초와 시각은 늘기만 한다. 영상은 같은 시간표로 만들며, 길이가 마지막 초와 다르면 시험에서 걸린다. 시각을 영상에 새기지 않는다.
+
+예고편 같은 긴 영상은 저장소에 두지 않는다. YouTube에 올리고 `site.config.ts`의 `trailer`에 id를 적는다.
 
 ### 발행 묶음
 
@@ -115,7 +118,7 @@
 }
 ```
 
-`npm run import -- <폴더>`로 검사하고, 통과하면 `--write`를 붙여 가져온다. 묶음 폴더는 커밋하지 않는다. 글에는 Shot, Compare, Diagram, Note만 쓴다. import, 중괄호 코드, 마크다운 이미지는 가져오기에서 거절한다.
+`npm run import -- <폴더>`로 검사하고, 통과하면 `--write`를 붙여 가져온다. 묶음 폴더는 커밋하지 않는다. 글에는 Shot, Compare, Timelapse, Diagram, Note만 쓴다. 영상은 묶음에 넣지 못하므로 승인한 파일을 따로 넣는다. import, 중괄호 코드, 마크다운 이미지는 가져오기에서 거절한다.
 
 ## 출시 단계
 

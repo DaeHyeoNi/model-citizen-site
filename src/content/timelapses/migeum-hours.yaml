@@ -1,0 +1,15 @@
+poster: migeum-hours
+reviewed: true
+alt:
+  ko: "오후 5시부터 다음 날 아침 8시까지 미금역 사거리의 시간이 빠르게 흐른다. 해가 지면 간판에 불이 들어오고, 밤이 깊어질수록 하나둘 꺼진다. 도로에는 차들이 빠르게 지나간다."
+  en: "Time speeds past at the Migeum Station intersection, from 5 p.m. to 8 the next morning. Signs light up at dusk and go dark one after another as the night goes on. Cars streak along the road."
+# [영상의 초, 첫날 0시부터 센 시각]
+clock:
+  - [0, 17]
+  - [1.7, 18.75]
+  - [2.4, 19.2]
+  - [4.5, 19.75]
+  - [9.8, 25]
+  - [11.6, 29.35]
+  - [13.9, 30]
+  - [16, 32]

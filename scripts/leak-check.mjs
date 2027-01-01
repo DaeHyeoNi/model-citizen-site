@@ -19,6 +19,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const MAX_MB = 6;
+/** 저장소에는 짧은 무음 영상만 둔다. */
+const MAX_VIDEO_MB = 8;
 const HIDDEN = '(이름을 가린 파일)';
 
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
@@ -111,9 +113,12 @@ export function findLeaks(text, { terms = [], owner = '', repo = '', file = fals
 }
 
 const textFiles = /(?:\.(?:astro|ts|js|mjs|py|css|md|mdx|ya?ml|json|svg|txt|html|xml)|(?:^|\/)\.git(?:ignore|attributes))$/i;
-const signatures = { jpg: /^\xff\xd8\xff/, jpeg: /^\xff\xd8\xff/, png: /^\x89PNG\r\n\x1a\n/, webp: /^RIFF[^]{4}WEBP/, avif: /^[^]{4}ftypavi[fs]/, woff2: /^wOF2/ };
+const signatures = { jpg: /^\xff\xd8\xff/, jpeg: /^\xff\xd8\xff/, png: /^\x89PNG\r\n\x1a\n/, webp: /^RIFF[^]{4}WEBP/, avif: /^[^]{4}ftypavi[fs]/, woff2: /^wOF2/, mp4: /^[^]{4}ftyp/ };
 // 그림을 그리는 데 필요한 조각. 이 밖의 조각에는 촬영·편집 정보가 들어갈 수 있다.
 const pictureParts = /^(?:JFIF|DQT|DHT|DRI|SOF|SOS|EOI|IHDR|PLTE|IDAT|IEND|tRNS|pHYs|gAMA|cHRM|sRGB|sBIT|bKGD|acTL|fcTL|fdAT|VP8[ LX]|ALPH|ANIM|ANMF|ftyp|meta|mdat|free)$/;
+// 소리 없는 영상 한 줄기를 재생하는 데 필요한 조각. 소리(smhd), 자막, 편집 정보(udta, meta, uuid)는 들어 있지 않다.
+const videoFolders = /^(?:moov|trak|edts|mdia|minf|dinf|stbl)$/;
+const videoParts = /^(?:ftyp|moov|mvhd|trak|tkhd|edts|elst|mdia|mdhd|hdlr|minf|vmhd|dinf|dref|stbl|stsd|stts|ctts|cslg|stss|stsz|stsc|stco|co64|sdtp|sgpd|sbgp|mdat|free|wide)$/;
 const jpegParts = { 0xe0: 'JFIF', 0xdb: 'DQT', 0xc4: 'DHT', 0xdd: 'DRI', 0xc0: 'SOF', 0xc1: 'SOF', 0xc2: 'SOF', 0xda: 'SOS', 0xd9: 'EOI' };
 
 /** 이미지 파일을 이루는 조각의 이름을 차례로 돌려준다. */
@@ -141,6 +146,41 @@ function* partsOf(type, bytes) {
   }
 }
 
+/** 영상 파일을 이루는 조각의 이름과 내용을 안쪽까지 차례로 돌려준다. */
+export function* videoPartsOf(bytes, at = 0, end = bytes.length) {
+  while (at < end) {
+    const name = bytes.toString('latin1', at + 4, at + 8);
+    let head = 8;
+    let size = bytes.readUInt32BE(at);
+    if (size === 1) {
+      head = 16;
+      size = Number(bytes.readBigUInt64BE(at + 8));
+    } else if (size === 0) size = end - at;
+    if (size < head || at + size > end) throw new Error('조각의 길이가 맞지 않는다.');
+    yield { name, body: bytes.subarray(at + head, at + size) };
+    if (videoFolders.test(name)) yield* videoPartsOf(bytes, at + head, at + size);
+    at += size;
+  }
+}
+
+/** 영상 파일의 문제를 돌려준다. */
+function videoRules(bytes) {
+  const extra = ['영상에 남은 소리나 촬영·편집 정보'];
+  let parts;
+  try {
+    parts = [...videoPartsOf(bytes)];
+  } catch {
+    return extra;
+  }
+  if (!parts.every(({ name }) => videoParts.test(name))) return extra;
+  const at = (part) => parts.findIndex(({ name }) => name === part);
+  return [
+    ...(parts[at('stsd')]?.body.toString('latin1', 12, 16) === 'avc1' ? [] : ['H.264가 아닌 영상']),
+    // moov를 읽어야 재생이 시작된다. 뒤에 있으면 파일의 끝까지 받아야 할 수 있다.
+    ...(at('moov') < at('mdat') ? [] : ['재생 정보(moov)가 뒤에 있는 영상']),
+  ];
+}
+
 function hasOnlyPicture(type, bytes) {
   try {
     for (const part of partsOf(type, bytes)) if (!pictureParts.test(part)) return false;
@@ -152,7 +192,9 @@ function hasOnlyPicture(type, bytes) {
 
 /** 파일 하나의 형식과 내용을 검사한다. */
 export function checkBytes(name, bytes, options) {
-  const found = bytes.length > MAX_MB * 1024 * 1024 ? [{ rule: `${MAX_MB}MB를 넘는 파일` }] : [];
+  const type = extname(name).slice(1).toLowerCase();
+  const limit = type === 'mp4' ? MAX_VIDEO_MB : MAX_MB;
+  const found = bytes.length > limit * 1024 * 1024 ? [{ rule: `${limit}MB를 넘는 파일` }] : [];
   if (textFiles.test(name)) {
     let text;
     try {
@@ -161,10 +203,10 @@ export function checkBytes(name, bytes, options) {
     if (text === undefined || text.includes('\0')) return [...found, { rule: '글자로 읽을 수 없는 내용' }];
     return [...found, ...findLeaks(text, { ...options, file: true })];
   }
-  const type = extname(name).slice(1).toLowerCase();
   if (!signatures[type]) return [...found, { rule: '허용하지 않는 형식' }];
   if (!signatures[type].test(bytes.toString('latin1', 0, 16))) return [...found, { rule: '확장자와 다른 내용' }];
-  if (type !== 'woff2' && !hasOnlyPicture(type, bytes)) found.push({ rule: '이미지에 남은 촬영·편집 정보' });
+  if (type === 'mp4') found.push(...videoRules(bytes).map((rule) => ({ rule })));
+  else if (type !== 'woff2' && !hasOnlyPicture(type, bytes)) found.push({ rule: '이미지에 남은 촬영·편집 정보' });
   return found;
 }
 

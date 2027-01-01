@@ -21,7 +21,7 @@ const checks = ['hud', 'trademarks', 'spoilers', 'rights'];
 const kinds = ['gameplay', 'engine', 'concept'];
 const both = (value) => ['ko', 'en'].every((lang) => typeof value?.[lang] === 'string' && value[lang].trim());
 
-const components = ['Shot', 'Compare', 'Diagram', 'Note'];
+const components = ['Shot', 'Compare', 'Timelapse', 'Diagram', 'Note'];
 
 /** 글 한 덩이의 문제. 실행되는 코드와 바깥 자료는 빌드나 방문자에게 영향을 주므로 막는다. */
 function postRule({ type, name, attributes = [], url }) {

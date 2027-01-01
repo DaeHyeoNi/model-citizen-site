@@ -27,6 +27,23 @@ const media = defineCollection({
     }),
 });
 
+/** 시간이 빠르게 흐르는 무음 영상. 파일은 src/assets/video/<id>.mp4와 <id>-small.mp4다. */
+const timelapses = defineCollection({
+  loader: glob({ base: './src/content/timelapses', pattern: '*.yaml' }),
+  schema: z.object({
+    /** 재생하기 전에 보이는 화면. 영상의 첫 장면을 쓰면 재생이 시작될 때 튀지 않는다. */
+    poster: reference('media'),
+    alt: both,
+    /** 시간표. [영상의 초, 게임 속 시각]을 차례로 적는다. 뜻은 src/lib/clock.ts에 있다. */
+    clock: z
+      .array(z.tuple([z.number().min(0), z.number().min(0)]))
+      .min(2)
+      .refine((points) => points[0]?.[0] === 0, '첫 초는 0이어야 합니다.')
+      .refine((points) => points.every(([second, hour], i) => i === 0 || (second > points[i - 1][0] && hour > points[i - 1][1])), '초와 시각은 늘기만 해야 합니다.'),
+    reviewed: z.literal(true),
+  }),
+});
+
 const wide = z.tuple([z.number(), z.number()]);
 const box = z.tuple([z.number(), z.number(), z.number()]);
 const shapes = <T extends z.ZodType>(value: T) => z.object({ wide: value, tall: value });
@@ -116,4 +133,4 @@ const wallpapers = defineCollection({
   schema: z.object({ order: z.number(), media: reference('media') }),
 });
 
-export const collections = { media, scenes, news, verbs, places, facts, compares, wallpapers };
+export const collections = { media, timelapses, scenes, news, verbs, places, facts, compares, wallpapers };

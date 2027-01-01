@@ -29,7 +29,7 @@ export interface SiteConfig {
     demoUrl: string | null;
     ageRating: string | null;
   };
-  /** 유튜브 영상 id와 표지 화면. 영상 파일은 저장소에 두지 않는다. */
+  /** 유튜브 영상 id와 표지 화면. 트레일러 파일은 저장소에 두지 않는다. */
   trailer: { youtube: string; poster: string; title: Record<Lang, string> } | null;
   stores: Partial<Record<Store, string>>;
   channels: Partial<Record<Channel, string>>;

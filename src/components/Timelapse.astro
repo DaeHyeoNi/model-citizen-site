@@ -1,0 +1,244 @@
+---
+import { getImage } from 'astro:assets';
+import { hourAt } from '../lib/clock';
+import { media as load, timelapse } from '../lib/content';
+import { t, type Lang } from '../lib/i18n';
+import Photo from './Photo.astro';
+
+/**
+ * 시간이 빠르게 흐르는 무음 영상. 게임 속 시각은 영상 자료의 시간표(clock)를 따라 흐른다.
+ * 화면에 들어오면 스크립트가 받아서 재생하고, 그 전에는 뒤에 깔린 그림이 보인다.
+ * 스크립트가 없으면 브라우저의 재생기로 본다.
+ */
+interface Props {
+  id: string;
+  caption?: string;
+}
+const { id, caption } = Astro.props;
+const lang = Astro.currentLocale as Lang;
+const { data } = await timelapse(id);
+const poster = await load(data.poster.id);
+// 브라우저의 재생기는 뒤에 깔린 그림을 가린다. 스크립트가 있어도 받게 되므로 작게 만든다.
+const still = await getImage({ src: poster.data.image, width: 800, format: 'webp', quality: 60 });
+
+const files = import.meta.glob<string>('../assets/video/*.mp4', { query: '?url', import: 'default', eager: true });
+const file = (name: string): string => {
+  const url = files[`../assets/video/${name}.mp4`];
+  if (!url) throw new Error(`영상 파일이 없습니다: src/assets/video/${name}.mp4`);
+  return url;
+};
+
+const first = hourAt(data.clock, 0);
+const am = t(lang, 'timeAm');
+const pm = t(lang, 'timePm');
+/** 오전 12시는 낮으로 읽힐 수 있어 한국어는 밤 12시로 적는다. */
+const midnight = t(lang, 'timeMidnight');
+const half = first === 0 ? midnight : first < 12 ? am : pm;
+---
+
+<figure class="timelapse-figure">
+  <time-lapse
+    class="timelapse"
+    data-clock={JSON.stringify(data.clock)}
+    data-am={am}
+    data-pm={pm}
+    data-midnight={midnight}
+    data-play={t(lang, 'videoPlay')}
+    data-pause={t(lang, 'videoPause')}
+  >
+    <Photo media={poster} lang={lang} sizes="100vw" alt={data.alt[lang]} />
+    <video controls muted loop playsinline preload="none" poster={still.src} aria-label={data.alt[lang]}>
+      <source media="(min-width: 48rem)" src={file(id)} type="video/mp4" />
+      <source src={file(`${id}-small`)} type="video/mp4" />
+    </video>
+    <p class="clock road" aria-hidden="true">
+      {lang === 'ko' && <span class="half">{half}</span>}
+      <span class="hour">{first % 12 || 12}</span>
+      {lang === 'ko' ? <span>시</span> : <span class="half">{half}</span>}
+    </p>
+    <button type="button">
+      <span class="visually-hidden">{t(lang, 'videoPlay')}</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="bars" d="M3 2h4v12H3zM9 2h4v12H9z" /><path class="arrow" d="M3 1.5l11 6.5-11 6.5z" /></svg>
+    </button>
+  </time-lapse>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  /* 그림과 영상을 받기 전에도 자리를 잡아 둔다. 높이의 한도는 글 안의 다른 화면과 같다. */
+  .timelapse {
+    --focus: var(--paint);
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    max-height: calc(100svh - var(--header));
+    overflow: hidden;
+    background: var(--asphalt-deep);
+  }
+  .timelapse :global(img),
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* 첫 장면이 나올 때까지 포스터를 보여 준다. */
+  .timelapse:defined:not(.ready) video,
+  .timelapse:not(.ready) .clock,
+  .timelapse:not(:defined) button {
+    visibility: hidden;
+  }
+  .timelapse .clock {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    padding: 0.16em var(--gutter) 0.2em;
+    background: var(--jacket);
+    color: var(--ink);
+    font-size: clamp(2rem, 5.4vw, 6.5rem);
+    line-height: 1.24;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  /* 글꼴의 숫자마다 폭이 달라서 가장 넓은 10에 맞춰 칸을 고정한다. */
+  .hour {
+    min-width: 0.9em;
+    text-align: right;
+  }
+  .hour:not(:first-child),
+  .hour + .half {
+    margin-left: 0.2em;
+  }
+  .half {
+    min-width: 1.15em;
+  }
+  /* 한국어는 오전, 오후보다 '밤'이 좁다. 숫자 쪽에 붙인다. */
+  .half:first-child {
+    min-width: 1.51em;
+    text-align: right;
+  }
+  button {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0;
+    border: 0;
+    background: var(--jacket);
+    cursor: pointer;
+  }
+  /* 밝은 화면에서는 안쪽의 잉크색 띠가, 어두운 화면에서는 바깥의 흰 테두리가 보인다. */
+  button:focus-visible {
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+  .playing button {
+    background: var(--asphalt-deep);
+  }
+  svg {
+    width: 1.5rem;
+    fill: var(--ink);
+  }
+  .playing svg {
+    fill: var(--paint);
+  }
+  .timelapse:not(.playing) .bars,
+  .playing .arrow {
+    display: none;
+  }
+  @media (max-width: 40rem) {
+    button {
+      right: 0.5rem;
+      bottom: 0.5rem;
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+  }
+  @media (forced-colors: active) {
+    button {
+      border: 1px solid ButtonText;
+    }
+    svg,
+    .playing svg {
+      fill: ButtonText;
+    }
+  }
+</style>
+
+<script>
+  import { hourAt, type Clock } from '../lib/clock';
+
+  class TimeLapse extends HTMLElement {
+    connectedCallback() {
+      const video = this.querySelector('video')!;
+      const files = [...video.querySelectorAll('source')];
+      const button = this.querySelector('button')!;
+      const label = button.querySelector('span')!;
+      const hour = this.querySelector('.hour')!;
+      const half = this.querySelector('.half')!;
+      const clock = JSON.parse(this.dataset.clock!) as Clock;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+      /** 보는 사람이 단추로 고른 것. 고르기 전에는 비어 있다. */
+      let choice: boolean | undefined;
+      let near = false;
+      let shown = hourAt(clock, 0);
+      let frame = 0;
+
+      const update = () => {
+        if (!near || !(choice ?? !(calm.matches || connection?.saveData))) return video.pause();
+        if (!video.src) video.src = files.find(({ media }) => matchMedia(media).matches)!.src;
+        else if (video.error) video.load();
+        // 자동 재생이 막히면 포스터와 재생 단추가 그대로 남는다.
+        video.play().catch(() => {});
+      };
+      const tick = () => {
+        const now = hourAt(clock, video.currentTime);
+        if (now !== shown) {
+          shown = now;
+          hour.textContent = String(now % 12 || 12);
+          half.textContent = (now === 0 ? this.dataset.midnight : now < 12 ? this.dataset.am : this.dataset.pm)!;
+        }
+        cancelAnimationFrame(frame);
+        if (!video.paused) frame = requestAnimationFrame(tick);
+      };
+      const sync = () => {
+        this.classList.toggle('playing', !video.paused);
+        label.textContent = (video.paused ? this.dataset.play : this.dataset.pause)!;
+        tick();
+      };
+      video.controls = false;
+      video.setAttribute('aria-hidden', 'true');
+      video.addEventListener('play', sync);
+      video.addEventListener('pause', sync);
+      video.addEventListener('playing', () => this.classList.add('ready'));
+      video.addEventListener('error', () => {
+        this.classList.remove('ready');
+        video.pause();
+      });
+      button.addEventListener('click', () => {
+        choice = video.paused;
+        near = true;
+        update();
+      });
+      calm.addEventListener('change', update);
+      // 뒤로 가기로 되살아난 페이지에서는 영상이 멈춰 있고, 아래의 관찰자도 다시 부르지 않는다.
+      addEventListener('pageshow', ({ persisted }) => persisted && update());
+      // 4분의 1이 보이면 시작하고, 다 벗어나면 멈춘다.
+      new IntersectionObserver(
+        (entries) => {
+          const { isIntersecting, intersectionRatio } = entries.at(-1)!;
+          near = isIntersecting && (near || intersectionRatio >= 0.25);
+          update();
+        },
+        { threshold: [0, 0.25] },
+      ).observe(this);
+    }
+  }
+  customElements.define('time-lapse', TimeLapse);
+</script>

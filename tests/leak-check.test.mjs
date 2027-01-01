@@ -79,11 +79,45 @@ test('허용한 형식과 깨끗한 이미지만 받는다', async () => {
     assert.deepEqual(rules(`a.${type}`, Buffer.concat([bytes, Buffer.from('덧붙인 내용')])), ['이미지에 남은 촬영·편집 정보'], type);
   }
   assert.deepEqual(rules('a.png', clean.jpg), ['확장자와 다른 내용']);
-  for (const name of ['main.tscn', 'clip.mp4', 'a.zip', '.env', 'id_rsa', 'a.gif']) assert.deepEqual(rules(name, 'x'), ['허용하지 않는 형식'], name);
+  for (const name of ['main.tscn', 'clip.mov', 'a.zip', '.env', 'id_rsa', 'a.gif']) assert.deepEqual(rules(name, 'x'), ['허용하지 않는 형식'], name);
   assert.deepEqual(rules('a.txt', Buffer.from('글', 'utf16le')), ['글자로 읽을 수 없는 내용']);
   assert.deepEqual(rules('a.md', 'a\0b'), ['글자로 읽을 수 없는 내용']);
   assert.deepEqual(rules('src/content/scenes/a.yaml', 'order: 1\n'), []);
   assert.deepEqual(rules('a.txt', 'x'.repeat(6 * 1024 * 1024 + 1)), ['6MB를 넘는 파일']);
+});
+
+/** mp4의 조각 하나. 이름 앞에 전체 길이를 적는다. */
+const box = (name, ...parts) => {
+  const body = Buffer.concat(parts.map((part) => Buffer.from(part)));
+  const head = Buffer.alloc(8);
+  head.writeUInt32BE(body.length + 8);
+  head.write(name, 4, 'latin1');
+  return Buffer.concat([head, body]);
+};
+const video = ({ sound = [], tail = [], size = 0, codec = 'avc1', late = false } = {}) => {
+  const stsd = box('stsd', Buffer.alloc(8), box(codec, 'x'));
+  const moov = box('moov', box('mvhd', 'x'), box('trak', box('tkhd', 'x'), box('mdia', box('mdhd', 'x'), box('minf', box('vmhd', 'x'), box('stbl', stsd)))), ...sound);
+  const mdat = box('mdat', Buffer.alloc(size));
+  return Buffer.concat([box('ftyp', 'isom'), ...(late ? [mdat, moov] : [moov, mdat]), ...tail]);
+};
+
+test('소리와 편집 정보가 없는 8MB 이하의 H.264 영상만 받는다', () => {
+  const rules = (bytes, name = 'src/assets/video/a.mp4') => checkBytes(name, bytes).map(({ rule }) => rule);
+  assert.deepEqual(rules(video()), []);
+  assert.deepEqual(rules(Buffer.from('x')), ['확장자와 다른 내용']);
+  const left = {
+    소리: video({ sound: [box('trak', box('mdia', box('minf', box('smhd', 'x'))))] }),
+    '편집 정보': video({ sound: [box('udta', box('meta', '만든 사람'))] }),
+    '덧붙인 조각': video({ tail: [box('uuid', 'x')] }),
+    '덧붙인 글': video({ tail: [Buffer.from('덧붙인 내용')] }),
+    '잘린 파일': video({ size: 64 }).subarray(0, -8),
+  };
+  for (const [name, bytes] of Object.entries(left)) assert.deepEqual(rules(bytes), ['영상에 남은 소리나 촬영·편집 정보'], name);
+  assert.deepEqual(rules(video({ codec: 'hvc1' })), ['H.264가 아닌 영상']);
+  assert.deepEqual(rules(video({ late: true })), ['재생 정보(moov)가 뒤에 있는 영상']);
+  // 영상의 한도는 다른 파일의 6MB보다 크다.
+  assert.deepEqual(rules(video({ size: 7 * 1024 * 1024 })), []);
+  assert.deepEqual(rules(video({ size: 8 * 1024 * 1024 })), ['8MB를 넘는 파일']);
 });
 
 // 아래 시험은 임시 폴더에 만든 저장소에서 한다.

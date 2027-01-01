@@ -67,6 +67,11 @@ export const ui = {
   },
   heroGenre: { ko: '분당을 배경으로 한 오픈월드 습격 액션', en: 'An open-world heist game in Bundang, South Korea' },
   pauseMotion: { ko: '움직임 멈추기', en: 'Pause motion' },
+  videoPlay: { ko: '영상 재생', en: 'Play video' },
+  videoPause: { ko: '영상 멈춤', en: 'Pause video' },
+  timeAm: { ko: '오전', en: 'AM' },
+  timePm: { ko: '오후', en: 'PM' },
+  timeMidnight: { ko: '밤', en: 'AM' },
   tbd: { ko: '미정', en: 'To be announced' },
   credits: { ko: '출처 및 권리', en: 'Credits & rights' },
 } as const satisfies Record<string, { ko: string; en: string }>;

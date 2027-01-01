@@ -7,6 +7,7 @@ import NewsRow from '../../../components/NewsRow.astro';
 import Note from '../../../components/Note.astro';
 import Photo from '../../../components/Photo.astro';
 import Shot from '../../../components/Shot.astro';
+import Timelapse from '../../../components/Timelapse.astro';
 import Base from '../../../layouts/Base.astro';
 import { articles, media, slugOf, type Article } from '../../../lib/content';
 import { absolute, defaultLang, formatDate, href, langs, t, type Lang } from '../../../lib/i18n';
@@ -79,7 +80,7 @@ const schema = {
       </div>
     </header>
     {coverCaption && <p class="caption">{coverCaption}</p>}
-    <div class="prose"><Content components={{ Shot, Compare, Diagram, Note }} /></div>
+    <div class="prose"><Content components={{ Shot, Compare, Timelapse, Diagram, Note }} /></div>
   </article>
 
   <aside class="more" aria-labelledby="more">

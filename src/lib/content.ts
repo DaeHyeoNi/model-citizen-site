@@ -25,6 +25,12 @@ export async function media(id: string): Promise<Media> {
   return entry;
 }
 
+export async function timelapse(id: string): Promise<CollectionEntry<'timelapses'>> {
+  const entry = await getEntry('timelapses', id);
+  if (!entry) throw new Error(`영상 자료가 없습니다: ${id}`);
+  return entry;
+}
+
 const inOrder = (a: Media, b: Media): number => (a.data.gallery ?? 99) - (b.data.gallery ?? 99);
 
 export const gallery = async (): Promise<Media[]> =>
